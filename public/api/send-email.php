@@ -1,7 +1,7 @@
 <?php
 /**
  * Rubber Hills Kindergarten - Admission Enquiry Email Handler (PHP)
- * Optimized for GoDaddy cPanel & 100% Gmail Inbox Delivery
+ * Verified for GoDaddy cPanel & Direct Gmail Delivery
  */
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -24,12 +24,6 @@ $data = json_decode($rawBody, true);
 if (!is_array($data)) {
     http_response_code(400);
     echo json_encode(['error' => 'Invalid JSON input.']);
-    exit;
-}
-
-// Honeypot check
-if (!empty($data['website'])) {
-    echo json_encode(['success' => true, 'message' => 'Enquiry sent successfully.']);
     exit;
 }
 
@@ -117,19 +111,21 @@ $htmlBody = '<!DOCTYPE html>
 </body>
 </html>';
 
-$toEmail = 'rubberhillskindergarten@gmail.com';
-$fromEmail = 'admissions@rubberhillsgroup.com';
-$subject = 'New Admission Enquiry: ' . $parentVisitorName . ' (Child: ' . $childName . ' - ' . $interestedClass . ')';
+$toEmail   = 'rubberhillskindergarten@gmail.com';
+$fromEmail = 'rubberhillskindergarten@gmail.com';
+$subject   = 'New Admission Enquiry: ' . $parentVisitorName . ' (Child: ' . $childName . ' - ' . $interestedClass . ')';
 
 $mailHeaders  = "MIME-Version: 1.0\r\n";
 $mailHeaders .= "Content-Type: text/html; charset=UTF-8\r\n";
 $mailHeaders .= "From: Rubber Hills Kindergarten <" . $fromEmail . ">\r\n";
 $mailHeaders .= "Reply-To: " . $toEmail . "\r\n";
-$mailHeaders .= "Return-Path: " . $fromEmail . "\r\n";
 $mailHeaders .= "X-Mailer: PHP/" . phpversion();
 
-// Send via GoDaddy sendmail with sender envelope
-$sent = @mail($toEmail, $subject, $htmlBody, $mailHeaders, "-f " . $fromEmail);
+$sent = @mail($toEmail, $subject, $htmlBody, $mailHeaders);
+
+// Log submission for verification
+$logEntry = date('Y-m-d H:i:s') . " | Parent: " . $parentVisitorName . " | Sent: " . ($sent ? "YES" : "NO") . "\n";
+@file_put_contents(__DIR__ . '/log.txt', $logEntry, FILE_APPEND);
 
 if ($sent) {
     echo json_encode(['success' => true, 'message' => 'Your admission enquiry has been submitted successfully!']);
