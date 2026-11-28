@@ -121,14 +121,21 @@ export default function Contact() {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/send-email', {
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({
-          ...formData,
-          submitTime: mountTime,
+          access_key: '2b841c1d-172d-4d8d-96d6-bc7070adf43c',
+          subject: `New Admission Enquiry: ${parent} (Child: ${child} - ${formData.interestedClass})`,
+          from_name: 'Rubber Hills Kindergarten',
+          'Parent / Visitor Name': parent,
+          'Child Name': child,
+          'Contact Number': formData.contactNumber.trim(),
+          'Interested Program': formData.interestedClass,
+          'Message / Notes': formData.message.trim() || '(No additional notes)',
         }),
       });
 
