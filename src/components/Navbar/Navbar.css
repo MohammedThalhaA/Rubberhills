@@ -185,7 +185,7 @@
   align-items: center;
   gap: clamp(4px, 0.7vw, 10px);
   margin: 0;
-  margin-left: clamp(24px, 3.2vw, 48px);
+  margin-left: clamp(48px, 5.5vw, 84px);
   margin-right: auto;
   padding: 0;
   z-index: 2;
