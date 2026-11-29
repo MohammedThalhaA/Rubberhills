@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Sprout, Heart } from 'lucide-react';
+import { ArrowRight, BookOpen, Sprout, Heart, Download } from 'lucide-react';
 import PillBadge from '../../components/Shared/PillBadge';
 import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
@@ -73,9 +73,15 @@ export default function Home() {
                 </span>
               </Link>
 
-              <Link to="/contact" className="btn-secondary-link">
-                Plan a visit
-              </Link>
+              <a
+                href="/Rubber-Hills-Kindergarten-Brochure.pdf"
+                download="Rubber-Hills-Kindergarten-Brochure.pdf"
+                className="btn-secondary-link"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <Download size={18} />
+                <span>Download Brochure</span>
+              </a>
             </div>
           </div>
         </div>
