@@ -183,9 +183,9 @@
 .navbar-nav {
   display: flex;
   align-items: center;
-  gap: clamp(8px, 1.2vw, 18px);
+  gap: clamp(4px, 0.75vw, 12px);
   margin: 0;
-  margin-left: clamp(24px, 3.5vw, 54px);
+  margin-left: clamp(14px, 2vw, 32px);
   margin-right: auto;
   padding: 0;
   z-index: 2;
@@ -198,11 +198,11 @@
   align-items: center;
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: clamp(1.04rem, 1.18vw, 1.16rem);
-  letter-spacing: 0.015em;
+  font-size: clamp(0.96rem, 1.05vw, 1.08rem);
+  letter-spacing: 0.01em;
   color: #064B25;
   text-decoration: none;
-  padding: 6px 8px;
+  padding: 6px 6px;
   transition: color 0.22s ease, transform 0.22s ease;
   white-space: nowrap;
 }
