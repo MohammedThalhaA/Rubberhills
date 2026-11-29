@@ -63,9 +63,9 @@ export default function Navbar() {
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Campus', path: '/campus' },
-    { name: 'Learning', path: '/learning' },
+    { name: 'Activities', path: '/learning' },
     { name: 'Classes', path: '/classes' },
-    { name: 'Time Table', path: '/time-table' },
+    { name: 'Plans & Events', path: '/time-table' },
     { name: 'Contact', path: '/contact' },
   ];
 

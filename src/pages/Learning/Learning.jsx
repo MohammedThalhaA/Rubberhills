@@ -378,7 +378,7 @@ export default function Learning() {
 
             <div className="learning-hero-actions">
               <a href="#learning-categories" className="btn-primary-green">
-                <span>Explore 9 Learning Areas</span>
+                <span>Explore Activity Areas</span>
                 <span className="btn-arrow-circle">
                   <ArrowRight size={17} />
                 </span>
