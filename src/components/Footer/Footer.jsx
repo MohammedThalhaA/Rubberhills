@@ -9,7 +9,7 @@ import {
   Leaf,
   ShieldCheck,
 } from 'lucide-react';
-import { useSiteContent } from '../../context/SiteContentContext';
+import { SCHOOL_INFO } from '../../config/schoolInfo';
 import './Footer.css';
 
 // Crisp inline SVGs for social media icons
@@ -29,8 +29,6 @@ const InstagramIcon = ({ size = 16 }) => (
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const { content } = useSiteContent();
-  const info = content.schoolInfo;
 
   return (
     <footer className="site-footer" role="contentinfo">
@@ -70,7 +68,7 @@ export default function Footer() {
 
             <div className="footer-social-group" aria-label="Social media links">
               <a
-                href={info.facebook}
+                href={SCHOOL_INFO.social.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-btn"
@@ -79,7 +77,7 @@ export default function Footer() {
                 <FacebookIcon size={16} />
               </a>
               <a
-                href={info.instagram}
+                href={SCHOOL_INFO.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-btn"
@@ -189,17 +187,17 @@ export default function Footer() {
             <div className="footer-contact-list">
               <div className="footer-contact-entry">
                 <MapPin size={18} className="contact-entry-icon" />
-                <span>{info.addressDisplay}</span>
+                <span>{SCHOOL_INFO.address.display}</span>
               </div>
-              {info.phone && (
+              {SCHOOL_INFO.phone && (
                 <div className="footer-contact-entry">
                   <Phone size={17} className="contact-entry-icon" />
-                  <a href={`tel:${info.phone.replace(/\s+/g, '')}`}>{info.phone}</a>
+                  <a href={`tel:${SCHOOL_INFO.phone.replace(/\s+/g, '')}`}>{SCHOOL_INFO.phone}</a>
                 </div>
               )}
               <div className="footer-contact-entry">
                 <Mail size={17} className="contact-entry-icon" />
-                <a href={`mailto:${info.email}`}>{info.email}</a>
+                <a href={`mailto:${SCHOOL_INFO.email}`}>{SCHOOL_INFO.email}</a>
               </div>
             </div>
 
@@ -233,7 +231,7 @@ export default function Footer() {
             <span className="follow-text">Follow Us</span>
             <div className="mini-social-icons">
               <a
-                href={info.facebook}
+                href={SCHOOL_INFO.social.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mini-social-btn"
@@ -242,7 +240,7 @@ export default function Footer() {
                 <FacebookIcon size={13} />
               </a>
               <a
-                href={info.instagram}
+                href={SCHOOL_INFO.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mini-social-btn"

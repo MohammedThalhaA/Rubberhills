@@ -16,12 +16,9 @@ import PillBadge from '../../components/Shared/PillBadge';
 import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
 import ClassesHeroGallery from './ClassesHeroGallery';
-import { useSiteContent } from '../../context/SiteContentContext';
 import './Classes.css';
 
 export default function Classes() {
-  const { content } = useSiteContent();
-  const teachers = content.teachers || [];
   return (
     <div className="page-classes">
       <FloatingLeaves />
@@ -470,74 +467,6 @@ export default function Classes() {
           </div>
         </div>
       </section>
-
-      {/* ============================================================== */}
-      {/* 5. MEET OUR TEACHERS (Only rendered when teachers exist)       */}
-      {/* ============================================================== */}
-      {teachers.length > 0 && (
-        <section id="teachers" className="classes-teachers-section" aria-label="Meet Our Teachers">
-          <div className="container">
-            <div className="teachers-header">
-              <PillBadge text="Educators & Mentors" className="teachers-pill" />
-              <h2 className="teachers-heading">Meet Our Teachers</h2>
-              <p className="teachers-subtitle">
-                Caring educators guiding every child’s curiosity, confidence, and joy each day.
-              </p>
-            </div>
-
-            <div className="teachers-grid">
-              {teachers.map((teacher, idx) => {
-                const isEven = idx % 2 === 0;
-                const initials = (teacher.name || 'RH')
-                  .split(/\s+/)
-                  .map((w) => w[0])
-                  .join('')
-                  .slice(0, 2)
-                  .toUpperCase();
-                return (
-                  <div
-                    key={teacher.id || `${teacher.name}-${idx}`}
-                    className={`teacher-card ${isEven ? 'teacher-card-gold' : 'teacher-card-green'}`}
-                  >
-                    <div className="teacher-avatar-col">
-                      <div className="teacher-avatar-wrap">
-                        <div className={`teacher-avatar ${isEven ? 'avatar-gold' : 'avatar-green'}`}>
-                          {teacher.photoUrl ? (
-                            <img src={teacher.photoUrl} alt={teacher.name} className="teacher-avatar-img" />
-                          ) : (
-                            <span className="teacher-initials">{initials}</span>
-                          )}
-                        </div>
-                        <div className="teacher-sub-badge" title={teacher.position || 'Teacher'}>
-                          <Sparkles size={12} />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="teacher-content-col">
-                      <div className="teacher-header-row">
-                        <div>
-                          <h3 className="teacher-name">{teacher.name}</h3>
-                          <div className={isEven ? 'teacher-divider-gold' : 'teacher-divider-green'} />
-                        </div>
-                        {teacher.position && (
-                          <span className={`teacher-role-tag ${isEven ? 'tag-gold' : 'tag-green'}`}>
-                            {teacher.position}
-                          </span>
-                        )}
-                      </div>
-
-                      {teacher.description && (
-                        <p className="teacher-description">{teacher.description}</p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
     </div>
   );
 }

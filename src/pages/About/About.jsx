@@ -14,18 +14,10 @@ import PillBadge from '../../components/Shared/PillBadge';
 import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
-import { useSiteContent } from '../../context/SiteContentContext';
+import { ABOUT_IMAGES } from '../../config/images';
 import './About.css';
 
 export default function About() {
-  const { content, resolveImage } = useSiteContent();
-  const ABOUT_IMAGES = {
-    heroMain: resolveImage('campusEntrance'),
-    heroStudent: resolveImage('learningWallActivity'),
-    heroPlayground: resolveImage('playroomIndoor'),
-    storyVisual: resolveImage('campusRamp'),
-  };
-  const founders = content.schoolInfo?.founders || [];
   return (
     <div className="page-about">
       <FloatingLeaves />
@@ -193,65 +185,75 @@ export default function About() {
           </div>
 
           <div className="founders-grid">
-            {founders.map((founder, idx) => {
-              const isFirst = idx % 2 === 0;
-              const initials =
-                founder.initials ||
-                (founder.name || 'RH')
-                  .split(/\s+/)
-                  .map((w) => w[0])
-                  .join('')
-                  .slice(0, 2)
-                  .toUpperCase();
-              return (
-                <div
-                  key={founder.id || `${founder.name}-${idx}`}
-                  className={`founder-card ${isFirst ? 'card-ajin' : 'card-luie'}`}
-                >
-                  <div className="founder-avatar-col">
-                    <div className="founder-avatar-wrap">
-                      <div className={`founder-avatar ${isFirst ? 'avatar-navy' : 'avatar-educator'}`} style={{ overflow: 'hidden' }}>
-                        {founder.photoUrl ? (
-                          <img
-                            src={founder.photoUrl}
-                            alt={founder.name}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          />
-                        ) : (
-                          <span className="founder-initials">{initials}</span>
-                        )}
-                      </div>
-                      <div className="founder-sub-badge" title={founder.role}>
-                        {isFirst ? <Anchor size={13} /> : <GraduationCap size={13} />}
-                      </div>
-                    </div>
+            {/* Founder 1: Ajin George */}
+            <div className="founder-card card-ajin">
+              <div className="founder-avatar-col">
+                <div className="founder-avatar-wrap">
+                  <div className="founder-avatar avatar-navy">
+                    <span className="founder-initials">AG</span>
                   </div>
-
-                  <div className="founder-content-col">
-                    <div className="founder-header-row">
-                      <div>
-                        <h3 className="founder-name">{founder.name}</h3>
-                        <div className={isFirst ? 'founder-divider-navy' : 'founder-divider-educator'} />
-                      </div>
-                      <span className={`founder-role-tag ${isFirst ? 'tag-navy' : 'tag-educator'}`}>
-                        {founder.role}
-                      </span>
-                    </div>
-
-                    {founder.description && (
-                      <p className="founder-description">{founder.description}</p>
-                    )}
-
-                    <div className="founder-card-footer">
-                      <span className="founder-card-badge">
-                        <span className={`founder-card-dot ${isFirst ? 'navy-dot' : 'green-dot'}`} />
-                        {isFirst ? 'Service & Leadership' : 'Education & Mentorship'}
-                      </span>
-                    </div>
+                  <div className="founder-sub-badge" title="Retired Navy Veteran">
+                    <Anchor size={13} />
                   </div>
                 </div>
-              );
-            })}
+              </div>
+
+              <div className="founder-content-col">
+                <div className="founder-header-row">
+                  <div>
+                    <h3 className="founder-name">Ajin George</h3>
+                    <div className="founder-divider-navy" />
+                  </div>
+                  <span className="founder-role-tag tag-navy">Founder</span>
+                </div>
+
+                <p className="founder-description">
+                  Founder. Retired Navy veteran.
+                </p>
+
+                <div className="founder-card-footer">
+                  <span className="founder-card-badge">
+                    <span className="founder-card-dot navy-dot" />
+                    Service & Leadership
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Founder 2: Luie Femila */}
+            <div className="founder-card card-luie">
+              <div className="founder-avatar-col">
+                <div className="founder-avatar-wrap">
+                  <div className="founder-avatar avatar-educator">
+                    <span className="founder-initials">LF</span>
+                  </div>
+                  <div className="founder-sub-badge" title="Seasoned Educator">
+                    <GraduationCap size={13} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="founder-content-col">
+                <div className="founder-header-row">
+                  <div>
+                    <h3 className="founder-name">Luie Femila</h3>
+                    <div className="founder-divider-educator" />
+                  </div>
+                  <span className="founder-role-tag tag-educator">Founder & Educator</span>
+                </div>
+
+                <p className="founder-description">
+                  Founder and educator. Experience in Navy kindergarten schools and Kendriya Vidyalayas, and as a business analyst with Barclays.
+                </p>
+
+                <div className="founder-card-footer">
+                  <span className="founder-card-badge">
+                    <span className="founder-card-dot green-dot" />
+                    Education & Analytics
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

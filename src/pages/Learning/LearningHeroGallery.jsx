@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSiteContent } from '../../context/SiteContentContext';
+import { LEARNING_HERO_IMAGES } from '../../config/images';
 import './LearningHeroGallery.css';
 
 /**
@@ -9,10 +9,7 @@ import './LearningHeroGallery.css';
  * orbit lines, and learning area pills.
  */
 export default function LearningHeroGallery() {
-  const { resolveImage } = useSiteContent();
-  const main = resolveImage('classroomSmartLearning');
-  const creative = resolveImage('classroomReading');
-  const activity = resolveImage('learningWallActivity');
+  const { main, creative, activity } = LEARNING_HERO_IMAGES;
 
   return (
     <div className="lhg-showcase">
