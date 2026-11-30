@@ -111,15 +111,30 @@ export function SiteContentProvider({ children }) {
   const refreshContent = useCallback(async () => {
     try {
       const res = await fetch('/api/admin?action=content', { cache: 'no-store' });
-      if (!res.ok) return;
-      const ct = res.headers.get('content-type') || '';
-      if (!ct.includes('application/json')) return;
-      const data = await res.json();
-      if (data && data.success && data.content) {
-        setContent(mergeContent(data.content));
+      if (res.ok) {
+        const ct = res.headers.get('content-type') || '';
+        if (ct.includes('application/json')) {
+          const data = await res.json();
+          if (data && data.success && data.content) {
+            setContent(mergeContent(data.content));
+            return;
+          }
+        }
+      }
+      // Fallback to localStorage for localhost Vite dev testing
+      const localRaw = localStorage.getItem('rh_local_cms_content');
+      if (localRaw) {
+        setContent(mergeContent(JSON.parse(localRaw)));
       }
     } catch {
-      // Static defaults remain active when offline or on local dev without PHP
+      try {
+        const localRaw = localStorage.getItem('rh_local_cms_content');
+        if (localRaw) {
+          setContent(mergeContent(JSON.parse(localRaw)));
+        }
+      } catch {
+        // Static defaults remain active
+      }
     } finally {
       setLoaded(true);
     }

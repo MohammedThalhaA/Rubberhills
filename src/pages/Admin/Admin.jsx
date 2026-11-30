@@ -27,11 +27,26 @@ import { ORIGINAL_IMAGES } from '../../config/images';
 import './Admin.css';
 
 const TOKEN_STORAGE_KEY = 'rh_admin_token';
+const LOCAL_CMS_KEY = 'rh_local_cms_content';
+const LOCAL_PWD_KEY = 'rh_local_admin_pwd';
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function Admin() {
   const { content, setContent, refreshContent } = useSiteContent();
 
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_STORAGE_KEY) || '');
+  const [localMode, setLocalMode] = useState(() => sessionStorage.getItem(TOKEN_STORAGE_KEY) === 'local-dev-token');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
@@ -60,6 +75,14 @@ export default function Admin() {
       if (!token) {
         if (active) {
           setIsAuthenticated(false);
+          setCheckingAuth(false);
+        }
+        return;
+      }
+      if (token === 'local-dev-token' && isLocalHost) {
+        if (active) {
+          setLocalMode(true);
+          setIsAuthenticated(true);
           setCheckingAuth(false);
         }
         return;
@@ -110,6 +133,19 @@ export default function Admin() {
       });
       const ct = res.headers.get('content-type') || '';
       if (!ct.includes('application/json')) {
+        if (isLocalHost) {
+          const expectedPwd = localStorage.getItem(LOCAL_PWD_KEY) || 'RubberHills@2026';
+          if (passwordInput === expectedPwd) {
+            sessionStorage.setItem(TOKEN_STORAGE_KEY, 'local-dev-token');
+            setToken('local-dev-token');
+            setLocalMode(true);
+            setIsAuthenticated(true);
+            setPasswordInput('');
+            return;
+          }
+          setLoginError('Incorrect admin password.');
+          return;
+        }
         setLoginError('Admin API (/api/admin) is only active on the live PHP server.');
         return;
       }
@@ -137,6 +173,18 @@ export default function Admin() {
 
   const saveAllChanges = async (nextDraft = draft) => {
     setSaving(true);
+    if (localMode) {
+      try {
+        localStorage.setItem(LOCAL_CMS_KEY, JSON.stringify(nextDraft));
+        setContent(nextDraft);
+        showNotice('success', 'Saved locally! Navigate to any page to preview your changes.');
+      } catch {
+        showNotice('error', 'Browser storage limit exceeded (try smaller images for local test).');
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
     try {
       const res = await fetch('/api/admin?action=save_content', {
         method: 'POST',
@@ -164,6 +212,18 @@ export default function Admin() {
   const uploadImageFile = async (file, slotName, onSuccess) => {
     if (!file) return;
     setUploadingKey(slotName);
+    if (localMode) {
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        onSuccess(dataUrl);
+        showNotice('success', 'Image loaded locally! Click "Save & Publish" to apply.');
+      } catch {
+        showNotice('error', 'Failed to read image file.');
+      } finally {
+        setUploadingKey('');
+      }
+      return;
+    }
     try {
       const fd = new FormData();
       fd.append('file', file);
@@ -191,6 +251,22 @@ export default function Admin() {
   const handleBrochureUpload = async (file) => {
     if (!file) return;
     setUploadingKey('brochure');
+    if (localMode) {
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        const next = {
+          ...draft,
+          brochure: { ...draft.brochure, enabled: true, url: dataUrl },
+        };
+        setDraft(next);
+        await saveAllChanges(next);
+      } catch {
+        showNotice('error', 'Failed to read PDF file.');
+      } finally {
+        setUploadingKey('');
+      }
+      return;
+    }
     try {
       const fd = new FormData();
       fd.append('file', file);
@@ -367,6 +443,14 @@ export default function Admin() {
       </header>
 
       <main className="admin-main">
+        {localMode && (
+          <div className="admin-alert admin-alert-info">
+            <AlertCircle size={18} />
+            <span>
+              <strong>Local Test Mode:</strong> Changes are saved in your browser so you can test every page on localhost. On the live server, changes save permanently to PHP.
+            </span>
+          </div>
+        )}
         {statusBanner.text && (
           <div className={`admin-alert admin-alert-${statusBanner.type}`}>
             {statusBanner.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
