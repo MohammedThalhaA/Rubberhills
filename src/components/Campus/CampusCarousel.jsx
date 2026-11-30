@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ORIGINAL_IMAGES } from '../../config/images';
+import { useSiteContent } from '../../context/SiteContentContext';
 import './CampusCarousel.css';
 
 // Authentic School Photographs from central image registry
@@ -80,10 +81,46 @@ export const CAMPUS_SLIDES = [
 ];
 
 export default function CampusCarousel({ intervalMs = 3000 }) {
+  const { content, resolveImage } = useSiteContent();
+  const slides = useMemo(() => {
+    const baseSlides = [
+      { id: 'campus-building', key: 'campusBuilding', subtitle: 'Modern Yellow Facade & Architecture', objectPosition: 'center 20%' },
+      { id: 'campus-entrance', key: 'campusEntrance', subtitle: 'RH Group & Kindergarten Facade', objectPosition: 'center 28%' },
+      { id: 'campus-walkway', key: 'campusWalkway', subtitle: 'Paved Pathway & Glass Reflections', objectPosition: 'center 35%' },
+      { id: 'classroom-smart-learning', key: 'classroomSmartLearning', subtitle: 'Interactive Touchscreen Classroom', objectPosition: 'center center' },
+      { id: 'classroom-reading', key: 'classroomReading', subtitle: 'Early Book Discovery & Tables', objectPosition: 'center 35%' },
+      { id: 'classroom-activity', key: 'classroomActivity', subtitle: 'Spacious Child-Centric Environment', objectPosition: 'center center' },
+      { id: 'playroom-indoor', key: 'playroomIndoor', subtitle: 'Toddler Slide & Basketball Play', objectPosition: 'center 35%' },
+      { id: 'creche-swing', key: 'crecheSwing', subtitle: 'Gentle Baby Swing & Alphabet Wall', objectPosition: 'center 25%' },
+      { id: 'campus-court', key: 'campusCourt', subtitle: 'Terraced Natural Arena & Trees', objectPosition: 'center center' },
+    ].map((s) => {
+      const img = resolveImage(s.key);
+      return {
+        id: s.id,
+        src: img.src,
+        title: img.title,
+        subtitle: s.subtitle,
+        alt: img.alt,
+        objectPosition: s.objectPosition,
+      };
+    });
+
+    const extra = (content.extraGalleryImages || []).map((img, idx) => ({
+      id: img.id || `custom-slide-${idx}`,
+      src: img.src,
+      title: img.title || 'Campus Moment',
+      subtitle: img.subtitle || 'Rubber Hills Kindergarten',
+      alt: img.alt || img.title || 'Rubber Hills Kindergarten campus photo',
+      objectPosition: 'center center',
+    }));
+
+    return [...baseSlides, ...extra];
+  }, [content.extraGalleryImages, resolveImage]);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartXRef = useRef(null);
-  const totalSlides = CAMPUS_SLIDES.length;
+  const totalSlides = slides.length;
 
   const nextSlide = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % totalSlides);
@@ -214,7 +251,7 @@ export default function CampusCarousel({ intervalMs = 3000 }) {
 
       {/* 3D Coverflow Stage */}
       <div className="showcase-stage">
-        {CAMPUS_SLIDES.map((slide, index) => {
+        {slides.map((slide, index) => {
           const offset = getOffset(index);
           const isActive = offset === 0;
           const isLeft = offset < 0;
@@ -287,7 +324,7 @@ export default function CampusCarousel({ intervalMs = 3000 }) {
 
       {/* Pagination Indicators */}
       <div className="carousel-pagination" role="tablist" aria-label="Slide Selector">
-        {CAMPUS_SLIDES.map((slide, idx) => (
+        {slides.map((slide, idx) => (
           <button
             key={slide.id}
             type="button"

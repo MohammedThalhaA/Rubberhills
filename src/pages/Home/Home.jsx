@@ -5,10 +5,18 @@ import PillBadge from '../../components/Shared/PillBadge';
 import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
 import { HERO_IMAGE_CONFIG } from '../../config/images';
+import { useSiteContent } from '../../context/SiteContentContext';
 import './Home.css';
 
 export default function Home() {
-  const { slots } = HERO_IMAGE_CONFIG;
+  const { content, resolveImage } = useSiteContent();
+  const { homeHero, brochure } = content;
+  const slots = {
+    heroCampus: resolveImage('campusBuilding'),
+    galleryWalkway: resolveImage('campusWalkway'),
+    galleryClassroom: resolveImage('classroomReading'),
+    galleryPlayground: resolveImage('playroomIndoor'),
+  };
 
   return (
     <div className="page-home">
@@ -51,7 +59,7 @@ export default function Home() {
         {/* Left Hero Content inside Container */}
         <div className="hero-content-container">
           <div className="hero-text-col">
-            <PillBadge text="A KINDER PLACE TO GROW" className="hero-pill" />
+            <PillBadge text={homeHero?.eyebrow || 'A KINDER PLACE TO GROW'} className="hero-pill" />
 
             <h1 className="hero-heading">
               Little steps.<br />
@@ -62,7 +70,7 @@ export default function Home() {
             </h1>
 
             <p className="hero-lead">
-              A play-based kindergarten nestled among green hills and rubber trees.
+              {homeHero?.lead || 'A play-based kindergarten nestled among green hills and rubber trees.'}
             </p>
 
             <div className="hero-cta-group">
@@ -73,13 +81,15 @@ export default function Home() {
                 </span>
               </Link>
 
-              <a
-                href="/Rubber-Hills-Kindergarten-Brochure.pdf"
-                download="Rubber-Hills-Kindergarten-Brochure.pdf"
-                className="btn-secondary-link"
-              >
-                Brochure
-              </a>
+              {brochure?.enabled && brochure?.url && (
+                <a
+                  href={brochure.url}
+                  download="Rubber-Hills-Kindergarten-Brochure.pdf"
+                  className="btn-secondary-link"
+                >
+                  {brochure.label || 'Brochure'}
+                </a>
+              )}
             </div>
           </div>
         </div>

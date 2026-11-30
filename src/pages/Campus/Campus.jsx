@@ -6,10 +6,17 @@ import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
 import CampusCarousel from '../../components/Campus/CampusCarousel';
-import { CAMPUS_IMAGES } from '../../config/images';
+import { useSiteContent } from '../../context/SiteContentContext';
 import './Campus.css';
 
 export default function Campus() {
+  const { resolveImage } = useSiteContent();
+  const CAMPUS_IMAGES = {
+    topMain: resolveImage('campusBuilding'),
+    walkway: resolveImage('campusGardenPath'),
+    classroom: resolveImage('classroomSmartLearning'),
+    court: resolveImage('playroomIndoor'),
+  };
   return (
     <div className="page-campus">
       <FloatingLeaves />

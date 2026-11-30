@@ -16,7 +16,7 @@ import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
 import TimelineCar from './TimelineCar';
-import { ORIGINAL_IMAGES } from '../../config/images';
+import { useSiteContent } from '../../context/SiteContentContext';
 import './TimeTable.css';
 
 // ==============================================================
@@ -197,6 +197,8 @@ const TIMELINE_MOMENTS = [
 
 export default function TimeTable() {
   const timelineRef = useRef(null);
+  const { resolveImage } = useSiteContent();
+  const smartLearningImg = resolveImage('classroomSmartLearning');
   const mobileTimelineRef = useRef(null);
 
   return (
@@ -276,8 +278,8 @@ export default function TimeTable() {
               {/* Large Central Photo with Distinctive Organic/Arched Frame */}
               <div className="editorial-arch-frame">
                 <img
-                  src={ORIGINAL_IMAGES.classroomSmartLearning.src}
-                  alt={ORIGINAL_IMAGES.classroomSmartLearning.alt}
+                  src={smartLearningImg.src}
+                  alt={smartLearningImg.alt}
                   className="editorial-main-photo"
                   loading="eager"
                 />
