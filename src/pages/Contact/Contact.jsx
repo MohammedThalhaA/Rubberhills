@@ -17,8 +17,11 @@ import {
 import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
-import { SCHOOL_INFO } from '../../config/schoolInfo';
+import { useSchoolInfo, useSection } from '../../content/SiteContentContext';
 import './Contact.css';
+
+// "3–4 years" → "3–4 Years" (matches the original option labels)
+const ageLabel = (age) => String(age || '').replace(/\byears?\b/i, (w) => w[0].toUpperCase() + w.slice(1));
 
 function resolveClassParam(raw) {
   if (!raw) return null;
@@ -31,6 +34,8 @@ function resolveClassParam(raw) {
 }
 
 export default function Contact() {
+  const SCHOOL_INFO = useSchoolInfo();
+  const classesContent = useSection('classes');
   const location = useLocation();
 
   const getInitialClass = () => {
@@ -373,10 +378,10 @@ export default function Contact() {
                         onChange={handleChange}
                         disabled={loading}
                       >
-                        <option value="Nursery">Nursery (3–4 Years)</option>
-                        <option value="LKG">LKG (4–5 Years)</option>
-                        <option value="UKG">UKG (5–6 Years)</option>
-                        <option value="Creche">Creche (2–3 Years)</option>
+                        <option value="Nursery">Nursery ({ageLabel(classesContent.nursery.age)})</option>
+                        <option value="LKG">LKG ({ageLabel(classesContent.lkg.age)})</option>
+                        <option value="UKG">UKG ({ageLabel(classesContent.ukg.age)})</option>
+                        <option value="Creche">Creche ({ageLabel(classesContent.creche.age)})</option>
                       </select>
                     </div>
                   </div>

@@ -16,6 +16,7 @@ import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
 import TimelineCar from './TimelineCar';
+import { useSection, useModules } from '../../content/SiteContentContext';
 import { ORIGINAL_IMAGES } from '../../config/images';
 import './TimeTable.css';
 
@@ -196,6 +197,15 @@ const TIMELINE_MOMENTS = [
 ];
 
 export default function TimeTable() {
+  const on = useModules(); // developer module switches
+  // Times, titles and the Wednesday section are editable in /admin → Plans & Events
+  const timetable = useSection('timetable');
+  const moments = TIMELINE_MOMENTS.map((m, i) => ({
+    ...m,
+    time: timetable.moments[i]?.time ?? m.time,
+    title: timetable.moments[i]?.title ?? m.title,
+    description: timetable.moments[i]?.description ?? m.description,
+  }));
   const timelineRef = useRef(null);
   const mobileTimelineRef = useRef(null);
 
@@ -313,6 +323,7 @@ export default function TimeTable() {
       {/* ============================================================== */}
       {/* 2. MAIN SECTION – FOLLOW OUR SCHOOL DAY (Organic Timeline)     */}
       {/* ============================================================== */}
+      {on('timetable.timeline') && (
       <section id="timeline-moments" className="timeline-section" aria-label="School Day Timeline">
         <div className="container">
           {/* Header */}
@@ -329,11 +340,11 @@ export default function TimeTable() {
           {/* ============================================================ */}
           <div className="timeline-desktop-wrapper" ref={timelineRef}>
             {/* Toy car road: drives from moment 1 to 6 through the cards and dots */}
-            <TimelineCar wrapperRef={timelineRef} />
+            {on('timetable.car') && <TimelineCar wrapperRef={timelineRef} />}
 
             {/* 6 Alternating Timeline Columns */}
             <div className="desktop-timeline-grid">
-              {TIMELINE_MOMENTS.map((item, idx) => {
+              {moments.map((item, idx) => {
                 const isTop = idx % 2 === 0;
 
                 return (
@@ -414,12 +425,12 @@ export default function TimeTable() {
             aria-label="Mobile Schedule Timeline"
           >
             {/* Toy car road on mobile: drives from moment 1 to 6 through nodes */}
-            <TimelineCar wrapperRef={mobileTimelineRef} isMobile />
+            {on('timetable.car') && <TimelineCar wrapperRef={mobileTimelineRef} isMobile />}
 
             <div className="mobile-timeline-track-line" />
 
             <div className="mobile-timeline-list">
-              {TIMELINE_MOMENTS.map((item) => (
+              {moments.map((item) => (
                 <div key={item.momentNum} className="mobile-timeline-item">
                   {/* Left Milestone Node on the Line */}
                   <div className="mobile-milestone-node" style={{ borderColor: item.badgeColor }}>
@@ -452,10 +463,12 @@ export default function TimeTable() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 3. SPECIAL FEATURE – WEDNESDAY NO BOOK DAY                     */}
       {/* ============================================================== */}
+      {on('timetable.wednesday') && (
       <section className="wednesday-feature-section" aria-label="Wednesday Special Program">
         <div className="container">
           <div className="wednesday-card">
@@ -471,13 +484,9 @@ export default function TimeTable() {
             <div className="wednesday-content">
               <PillBadge text="SPECIAL WEEKLY HIGHLIGHT" className="wednesday-pill" />
 
-              <h2 className="wednesday-title">
-                Wednesday is No Book Day!
-              </h2>
+              <h2 className="wednesday-title">{timetable.wednesdayTitle}</h2>
 
-              <p className="wednesday-description">
-                Instead of books, children enjoy CCA, ECA and fun activities.
-              </p>
+              <p className="wednesday-description">{timetable.wednesdayDescription}</p>
 
               {/* Three Visual Activity Feature Pills */}
               <div className="wednesday-pillars-grid">
@@ -486,8 +495,8 @@ export default function TimeTable() {
                     <Palette size={20} className="icon-palette" />
                   </span>
                   <div>
-                    <h3 className="pillar-title">Creative Arts & Crafts</h3>
-                    <p className="pillar-desc">Painting, sculpting & hands-on expression</p>
+                    <h3 className="pillar-title">{timetable.wednesdayActivities[0].title}</h3>
+                    <p className="pillar-desc">{timetable.wednesdayActivities[0].description}</p>
                   </div>
                 </div>
 
@@ -496,8 +505,8 @@ export default function TimeTable() {
                     <Music size={20} className="icon-music" />
                   </span>
                   <div>
-                    <h3 className="pillar-title">Music & Movement</h3>
-                    <p className="pillar-desc">Action songs, rhythm games & dancing</p>
+                    <h3 className="pillar-title">{timetable.wednesdayActivities[1].title}</h3>
+                    <p className="pillar-desc">{timetable.wednesdayActivities[1].description}</p>
                   </div>
                 </div>
 
@@ -506,8 +515,8 @@ export default function TimeTable() {
                     <Trophy size={20} className="icon-sports" />
                   </span>
                   <div>
-                    <h3 className="pillar-title">Fun Sports & Games</h3>
-                    <p className="pillar-desc">Outdoor team play & coordination</p>
+                    <h3 className="pillar-title">{timetable.wednesdayActivities[2].title}</h3>
+                    <p className="pillar-desc">{timetable.wednesdayActivities[2].description}</p>
                   </div>
                 </div>
               </div>
@@ -515,10 +524,12 @@ export default function TimeTable() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 4. CLOSING SECTION (Every Day is a New Adventure)              */}
       {/* ============================================================== */}
+      {on('timetable.closing') && (
       <section className="timetable-closing-section">
         <div className="container">
           <div className="closing-panel">
@@ -557,6 +568,7 @@ export default function TimeTable() {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

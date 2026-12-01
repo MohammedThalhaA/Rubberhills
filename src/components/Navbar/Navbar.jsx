@@ -2,9 +2,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight } from 'lucide-react';
+import { useSiteImage, useModules, useSiteSettings } from '../../content/SiteContentContext';
 import './Navbar.css';
 
 export default function Navbar() {
+  const logo = useSiteImage('site.logo');
+  const on = useModules(); // developer module switches
+  const { modules } = useSiteSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -59,15 +63,20 @@ export default function Navbar() {
 
   // Exactly 7 core navigation items in requested order:
   // 1. Home, 2. About, 3. Campus, 4. Learning, 5. Classes, 6. Time Table, 7. Contact
+  // Pages switched off in the Developer Console are left out of the menu.
+  // Blog & Careers appear only when "Show in top menu" is also on.
   const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Campus', path: '/campus' },
-    { name: 'Activities', path: '/learning' },
-    { name: 'Classes', path: '/classes' },
-    { name: 'Plans & Events', path: '/time-table' },
-    { name: 'Contact', path: '/contact' },
-  ];
+    { name: 'Home', path: '/', module: 'home' },
+    { name: 'About', path: '/about', module: 'about' },
+    { name: 'Campus', path: '/campus', module: 'campus' },
+    { name: 'Activities', path: '/learning', module: 'learning' },
+    { name: 'Classes', path: '/classes', module: 'classes' },
+    { name: 'Plans & Events', path: '/time-table', module: 'timetable' },
+    { name: 'Blog', path: '/blog', module: 'blog', menuOnly: true },
+    { name: 'Careers', path: '/careers', module: 'careers', menuOnly: true },
+    { name: 'Contact', path: '/contact', module: 'contact' },
+  ].filter((l) => on(l.module) && (!l.menuOnly || modules[l.module]?.menu));
+  const coreLinkCount = 7 - ['about', 'campus', 'learning', 'classes', 'timetable', 'contact'].filter((m) => !on(m)).length;
 
   return (
     <header
@@ -105,7 +114,7 @@ export default function Navbar() {
           <Link to="/" className="navbar-brand" aria-label="Rubber Hills Kindergarten Home">
             <div className="brand-crest-wrapper">
               <img
-                src="/original/school-logo.jpg"
+                src={logo.src}
                 alt="Rubber Hills Kindergarten Logo"
                 className="brand-crest-img"
               />
@@ -117,7 +126,7 @@ export default function Navbar() {
           </Link>
 
           {/* Centered Navigation Links - Exactly 7 Direct Pages */}
-          <nav className="navbar-nav" aria-label="Main Navigation">
+          <nav className={`navbar-nav ${navLinks.length > coreLinkCount ? `nav-extra-${navLinks.length - coreLinkCount}` : ''}`} aria-label="Main Navigation">
             {navLinks.map((item) => (
               <NavLink
                 key={item.name}
@@ -139,10 +148,12 @@ export default function Navbar() {
 
           {/* Action Button: "Visit Us ->" on the Far Right */}
           <div className="navbar-action">
+            {on('contact') && (
             <Link to="/contact" className="btn-visit-us-yellow">
               <span>Visit Us</span>
               <ArrowRight size={16} className="btn-arrow" />
             </Link>
+            )}
           </div>
 
           {/* Mobile Hamburger Button */}
@@ -183,7 +194,7 @@ export default function Navbar() {
                 >
                   <div className="brand-crest-wrapper" style={{ width: '40px', height: '40px' }}>
                     <img
-                      src="/original/school-logo.jpg"
+                      src={logo.src}
                       alt="Rubber Hills Kindergarten Logo"
                       className="brand-crest-img"
                     />
@@ -223,6 +234,7 @@ export default function Navbar() {
               </nav>
 
               <div className="mobile-drawer-footer">
+                {on('contact') && (
                 <Link
                   to="/contact"
                   className="btn-visit-us-yellow"
@@ -232,6 +244,7 @@ export default function Navbar() {
                   <span>Visit Us</span>
                   <ArrowRight size={17} />
                 </Link>
+                )}
               </div>
             </div>
           </div>,

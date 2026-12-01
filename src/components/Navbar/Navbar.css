@@ -207,6 +207,64 @@
   white-space: nowrap;
 }
 
+/* Extra menu links (Blog / Careers switched on in developer mode):
+   tighten spacing so the menu still clears the Home hero photo */
+.navbar-nav.nav-extra-1 {
+  margin-left: clamp(28px, 3.4vw, 60px);
+  gap: clamp(2px, 0.5vw, 8px);
+}
+.navbar-nav.nav-extra-1 .nav-link {
+  font-size: clamp(0.92rem, 1vw, 1.04rem);
+  padding: 6px 5px;
+}
+.navbar-nav.nav-extra-2 {
+  margin-left: clamp(14px, 1.8vw, 36px);
+  gap: clamp(0px, 0.3vw, 6px);
+}
+.navbar-nav.nav-extra-2 .nav-link {
+  font-size: clamp(0.86rem, 0.92vw, 1rem);
+  padding: 6px 4px;
+}
+
+/* With extra links the full menu needs more room, so switch to the menu
+   button a little earlier than usual (the Visit Us button stays visible). */
+@media (max-width: 1239px) {
+  .navbar-container:has(.nav-extra-2) .navbar-nav {
+    display: none;
+  }
+}
+@media (max-width: 1139px) {
+  .navbar-container:has(.nav-extra-1) .navbar-nav {
+    display: none;
+  }
+}
+@media (min-width: 1041px) and (max-width: 1239px) {
+  .navbar-container:has(.nav-extra-2) .navbar-action {
+    margin-left: auto;
+    margin-right: 10px;
+  }
+  .navbar-container:has(.nav-extra-2) .mobile-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (min-width: 1041px) and (max-width: 1139px) {
+  .navbar-container:has(.nav-extra-1) .navbar-action {
+    margin-left: auto;
+    margin-right: 10px;
+  }
+  .navbar-container:has(.nav-extra-1) .mobile-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .nav-link:hover {
   color: #76B82A;
   transform: translateY(-1px);

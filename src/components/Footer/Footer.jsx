@@ -9,7 +9,7 @@ import {
   Leaf,
   ShieldCheck,
 } from 'lucide-react';
-import { SCHOOL_INFO } from '../../config/schoolInfo';
+import { useSchoolInfo, useSiteImage, useModules, safeHref } from '../../content/SiteContentContext';
 import './Footer.css';
 
 // Crisp inline SVGs for social media icons
@@ -28,6 +28,11 @@ const InstagramIcon = ({ size = 16 }) => (
 );
 
 export default function Footer() {
+  const SCHOOL_INFO = useSchoolInfo();
+  const logo = useSiteImage('site.logo');
+  const on = useModules(); // developer module switches
+  const PAGE_MODULES = { '/': 'home', '/about': 'about', '/campus': 'campus', '/learning': 'learning', '/classes': 'classes', '/time-table': 'timetable', '/contact': 'contact', '/privacy': 'privacy', '/blog': 'blog', '/careers': 'careers' };
+  const show = (path) => on(PAGE_MODULES[path] || 'home');
   const currentYear = new Date().getFullYear();
 
   return (
@@ -50,7 +55,7 @@ export default function Footer() {
             <Link to="/" className="footer-brand-lockup" aria-label="Rubber Hills Kindergarten Home">
               <div className="brand-crest-wrapper footer-brand-crest">
                 <img
-                  src="/original/school-logo.jpg"
+                  src={logo.src}
                   alt="Rubber Hills Kindergarten Logo"
                   className="brand-crest-img"
                 />
@@ -61,14 +66,11 @@ export default function Footer() {
               </div>
             </Link>
 
-            <p className="footer-brand-desc">
-              A nurturing kindergarten where every child learns, plays and grows among green hills
-              and rubber trees.
-            </p>
+            <p className="footer-brand-desc">{SCHOOL_INFO.footerDescription}</p>
 
             <div className="footer-social-group" aria-label="Social media links">
               <a
-                href={SCHOOL_INFO.social.facebook}
+                href={safeHref(SCHOOL_INFO.social.facebook)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-btn"
@@ -77,7 +79,7 @@ export default function Footer() {
                 <FacebookIcon size={16} />
               </a>
               <a
-                href={SCHOOL_INFO.social.instagram}
+                href={safeHref(SCHOOL_INFO.social.instagram)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-btn"
@@ -95,46 +97,76 @@ export default function Footer() {
               <span>Quick Links</span>
             </h3>
             <ul className="footer-nav-list">
+              {show('/') && (
               <li>
                 <Link to="/">
                   <span className="link-chevron">&gt;</span> Home
                 </Link>
               </li>
+              )}
+              {show('/about') && (
               <li>
                 <Link to="/about">
                   <span className="link-chevron">&gt;</span> About
                 </Link>
               </li>
+              )}
+              {show('/campus') && (
               <li>
                 <Link to="/campus">
                   <span className="link-chevron">&gt;</span> Campus
                 </Link>
               </li>
+              )}
+              {show('/learning') && (
               <li>
                 <Link to="/learning">
                   <span className="link-chevron">&gt;</span> Learning
                 </Link>
               </li>
+              )}
+              {show('/classes') && (
               <li>
                 <Link to="/classes">
                   <span className="link-chevron">&gt;</span> Classes
                 </Link>
               </li>
+              )}
+              {show('/time-table') && (
               <li>
                 <Link to="/time-table">
                   <span className="link-chevron">&gt;</span> Time Table
                 </Link>
               </li>
+              )}
+              {show('/contact') && (
               <li>
                 <Link to="/contact">
                   <span className="link-chevron">&gt;</span> Contact
                 </Link>
               </li>
+              )}
+              {show('/blog') && (
+              <li>
+                <Link to="/blog">
+                  <span className="link-chevron">&gt;</span> Blog
+                </Link>
+              </li>
+              )}
+              {show('/careers') && (
+              <li>
+                <Link to="/careers">
+                  <span className="link-chevron">&gt;</span> Careers
+                </Link>
+              </li>
+              )}
+              {show('/privacy') && (
               <li>
                 <Link to="/privacy">
                   <span className="link-chevron">&gt;</span> Privacy Policy
                 </Link>
               </li>
+              )}
             </ul>
           </div>
 
@@ -145,36 +177,48 @@ export default function Footer() {
               <span>Admissions & Visits</span>
             </h3>
             <ul className="footer-nav-list">
+              {show('/contact') && (
               <li>
                 <Link to="/contact">
                   <span className="link-chevron">&gt;</span> Admissions
                 </Link>
               </li>
+              )}
+              {show('/contact') && (
               <li>
                 <Link to="/contact">
                   <span className="link-chevron">&gt;</span> Enquiry
                 </Link>
               </li>
+              )}
+              {show('/contact') && (
               <li>
                 <Link to="/contact">
                   <span className="link-chevron">&gt;</span> Plan a Visit
                 </Link>
               </li>
+              )}
+              {show('/classes') && (
               <li>
                 <Link to="/classes">
                   <span className="link-chevron">&gt;</span> Our Programmes
                 </Link>
               </li>
+              )}
+              {show('/time-table') && (
               <li>
                 <Link to="/time-table">
                   <span className="link-chevron">&gt;</span> Daily Schedule
                 </Link>
               </li>
+              )}
+              {show('/privacy') && (
               <li>
                 <Link to="/privacy">
                   <span className="link-chevron">&gt;</span> Child Data Privacy
                 </Link>
               </li>
+              )}
             </ul>
           </div>
 
@@ -201,10 +245,12 @@ export default function Footer() {
               </div>
             </div>
 
+            {show('/contact') && (
             <Link to="/contact" className="btn-enquire-pill">
               <span>Enquire Now</span>
               <ArrowRight size={17} />
             </Link>
+            )}
           </div>
         </div>
       </div>
@@ -215,10 +261,15 @@ export default function Footer() {
       <div className="footer-sub-bar">
         <div className="footer-sub-container">
           <p className="copyright-notice">
-            © {currentYear} Rubber Hills Kindergarten. All Rights Reserved. &nbsp;|&nbsp;{' '}
-            <Link to="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>
-              Privacy Policy
-            </Link>
+            © {currentYear} Rubber Hills Kindergarten. All Rights Reserved.
+            {show('/privacy') && (
+              <>
+                {' '}&nbsp;|&nbsp;{' '}
+                <Link to="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>
+                  Privacy Policy
+                </Link>
+              </>
+            )}
           </p>
 
           <div className="sub-bar-motto">
@@ -231,7 +282,7 @@ export default function Footer() {
             <span className="follow-text">Follow Us</span>
             <div className="mini-social-icons">
               <a
-                href={SCHOOL_INFO.social.facebook}
+                href={safeHref(SCHOOL_INFO.social.facebook)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mini-social-btn"
@@ -240,7 +291,7 @@ export default function Footer() {
                 <FacebookIcon size={13} />
               </a>
               <a
-                href={SCHOOL_INFO.social.instagram}
+                href={safeHref(SCHOOL_INFO.social.instagram)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mini-social-btn"

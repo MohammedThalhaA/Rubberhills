@@ -5,8 +5,6 @@ import {
   HeartHandshake,
   Sparkles,
   Smile,
-  Anchor,
-  GraduationCap,
   Trees,
   Trophy,
 } from 'lucide-react';
@@ -14,10 +12,21 @@ import PillBadge from '../../components/Shared/PillBadge';
 import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
-import { ABOUT_IMAGES } from '../../config/images';
+import PersonCard from '../../components/Shared/PersonCard';
+import { useSection, useSiteImage, useModules } from '../../content/SiteContentContext';
 import './About.css';
 
 export default function About() {
+  const on = useModules(); // developer module switches
+  // Text, founders and photos are editable in /admin → About & Founders
+  const about = useSection('about');
+  const ABOUT_IMAGES = {
+    heroMain: useSiteImage('about.heroMain'),
+    heroStudent: useSiteImage('about.heroSmall1'),
+    heroPlayground: useSiteImage('about.heroSmall2'),
+    storyVisual: useSiteImage('about.story'),
+  };
+  const valueIcons = [HeartHandshake, ShieldCheck, Sparkles, Smile];
   return (
     <div className="page-about">
       <FloatingLeaves />
@@ -43,10 +52,7 @@ export default function About() {
               </h1>
             </div>
 
-            <p className="about-description">
-              Rubber Hills Kindergarten is a nurturing early-learning environment where children
-              learn through exploration, creativity, play and meaningful experiences.
-            </p>
+            <p className="about-description">{about.lead}</p>
 
             <a href="#story" className="btn-primary-green">
               <span>Discover Our Story</span>
@@ -64,6 +70,7 @@ export default function About() {
                 <img
                   src={ABOUT_IMAGES.heroMain.src}
                   alt={ABOUT_IMAGES.heroMain.alt}
+                  style={ABOUT_IMAGES.heroMain.objectPosition ? { objectPosition: ABOUT_IMAGES.heroMain.objectPosition } : undefined}
                   className="collage-main-img"
                   loading="eager"
                 />
@@ -75,6 +82,7 @@ export default function About() {
                   <img
                     src={ABOUT_IMAGES.heroStudent.src}
                     alt={ABOUT_IMAGES.heroStudent.alt}
+                    style={ABOUT_IMAGES.heroStudent.objectPosition ? { objectPosition: ABOUT_IMAGES.heroStudent.objectPosition } : undefined}
                     className="collage-sub-img"
                     loading="lazy"
                   />
@@ -83,6 +91,7 @@ export default function About() {
                   <img
                     src={ABOUT_IMAGES.heroPlayground.src}
                     alt={ABOUT_IMAGES.heroPlayground.alt}
+                    style={ABOUT_IMAGES.heroPlayground.objectPosition ? { objectPosition: ABOUT_IMAGES.heroPlayground.objectPosition } : undefined}
                     className="collage-sub-img"
                     loading="lazy"
                   />
@@ -104,6 +113,7 @@ export default function About() {
       </div>
 
       {/* 2. Our Story Section (Exact Approved Content) */}
+      {on('about.story') && (
       <section id="story" className="about-story-section" aria-label="Our Story">
         <div className="container">
           <div className="story-grid">
@@ -116,15 +126,11 @@ export default function About() {
               </div>
 
               <div className="story-paragraphs-wrapper">
-                <p className="story-paragraph lead-paragraph">
-                  Rubber Hills Kindergarten is part of the Rubber Hills Group, named for the lush rubber trees and honey-rich land where we belong.
-                </p>
-                <p className="story-paragraph">
-                  It was founded by Ajin George, a retired Navy veteran, and Luie Femila, a seasoned educator. After retirement, they chose to stay in service and devote their time to shaping young minds.
-                </p>
-                <p className="story-paragraph">
-                  Our aim is a nurturing place where every child can grow and thrive, in the classroom and on the sports field.
-                </p>
+                {about.storyParagraphs.map((text, i) => (
+                  <p key={i} className={`story-paragraph ${i === 0 ? 'lead-paragraph' : ''}`.trim()}>
+                    {text}
+                  </p>
+                ))}
               </div>
 
 
@@ -137,12 +143,13 @@ export default function About() {
                   <img
                     src={ABOUT_IMAGES.storyVisual.src}
                     alt={ABOUT_IMAGES.storyVisual.alt}
+                    style={ABOUT_IMAGES.storyVisual.objectPosition ? { objectPosition: ABOUT_IMAGES.storyVisual.objectPosition } : undefined}
                     className="story-campus-img"
                     loading="lazy"
                   />
                   <div className="story-image-badge">
-                    <span className="badge-tag">SINCE RETIREMENT</span>
-                    <span className="badge-title">Devoted to Shaping Young Minds</span>
+                    <span className="badge-tag">{about.storyBadgeTag}</span>
+                    <span className="badge-title">{about.storyBadgeTitle}</span>
                   </div>
                 </div>
 
@@ -172,93 +179,29 @@ export default function About() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 3. Meet Our Founders Section (Compact Redesign) */}
+      {on('about.founders') && (
       <section id="founders" className="about-founders-section" aria-label="Meet Our Founders">
         <div className="container">
           <div className="founders-header">
             <PillBadge text="Leadership & Vision" className="founders-pill" />
             <h2 className="founders-heading">Meet Our Founders</h2>
-            <p className="founders-subtitle">
-              Devoting their retirement to service and shaping young minds at Rubber Hills Kindergarten.
-            </p>
+            <p className="founders-subtitle">{about.foundersSubtitle}</p>
           </div>
 
           <div className="founders-grid">
-            {/* Founder 1: Ajin George */}
-            <div className="founder-card card-ajin">
-              <div className="founder-avatar-col">
-                <div className="founder-avatar-wrap">
-                  <div className="founder-avatar avatar-navy">
-                    <span className="founder-initials">AG</span>
-                  </div>
-                  <div className="founder-sub-badge" title="Retired Navy Veteran">
-                    <Anchor size={13} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="founder-content-col">
-                <div className="founder-header-row">
-                  <div>
-                    <h3 className="founder-name">Ajin George</h3>
-                    <div className="founder-divider-navy" />
-                  </div>
-                  <span className="founder-role-tag tag-navy">Founder</span>
-                </div>
-
-                <p className="founder-description">
-                  Founder. Retired Navy veteran.
-                </p>
-
-                <div className="founder-card-footer">
-                  <span className="founder-card-badge">
-                    <span className="founder-card-dot navy-dot" />
-                    Service & Leadership
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Founder 2: Luie Femila */}
-            <div className="founder-card card-luie">
-              <div className="founder-avatar-col">
-                <div className="founder-avatar-wrap">
-                  <div className="founder-avatar avatar-educator">
-                    <span className="founder-initials">LF</span>
-                  </div>
-                  <div className="founder-sub-badge" title="Seasoned Educator">
-                    <GraduationCap size={13} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="founder-content-col">
-                <div className="founder-header-row">
-                  <div>
-                    <h3 className="founder-name">Luie Femila</h3>
-                    <div className="founder-divider-educator" />
-                  </div>
-                  <span className="founder-role-tag tag-educator">Founder & Educator</span>
-                </div>
-
-                <p className="founder-description">
-                  Founder and educator. Experience in Navy kindergarten schools and Kendriya Vidyalayas, and as a business analyst with Barclays.
-                </p>
-
-                <div className="founder-card-footer">
-                  <span className="founder-card-badge">
-                    <span className="founder-card-dot green-dot" />
-                    Education & Analytics
-                  </span>
-                </div>
-              </div>
-            </div>
+            {about.founders.map((person, i) => (
+              <PersonCard key={i} person={person} kind="founder" />
+            ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* 4. Values & Philosophy Section (Why Families Choose Us) */}
+      {on('about.values') && (
       <section id="values" className="about-values-section" aria-label="Why Families Choose Us">
         <div className="container">
           <div className="values-header">
@@ -270,40 +213,22 @@ export default function About() {
           </div>
 
           <div className="values-grid">
-            <div className="value-card">
-              <div className="value-icon-box">
-                <HeartHandshake size={32} />
-              </div>
-              <h3>Caring Teachers</h3>
-              <p>Dedicated educators who nurture every child with warmth, patience, and individual attention.</p>
-            </div>
-
-            <div className="value-card">
-              <div className="value-icon-box">
-                <ShieldCheck size={32} />
-              </div>
-              <h3>Safe Campus</h3>
-              <p>Secure, clean, and child-safe grounds nestled amidst tranquil rubber trees and green hills.</p>
-            </div>
-
-            <div className="value-card">
-              <div className="value-icon-box">
-                <Sparkles size={32} />
-              </div>
-              <h3>Creative Learning</h3>
-              <p>Play-based curriculum inspiring early literacy, numeracy, arts, and joyful discovery.</p>
-            </div>
-
-            <div className="value-card">
-              <div className="value-icon-box">
-                <Smile size={32} />
-              </div>
-              <h3>Happy Children</h3>
-              <p>A vibrant community where friendships bloom and every morning begins with smiles and laughter.</p>
-            </div>
+            {about.values.map((value, i) => {
+              const Icon = valueIcons[i] || Smile;
+              return (
+                <div className="value-card" key={i}>
+                  <div className="value-icon-box">
+                    <Icon size={32} />
+                  </div>
+                  <h3>{value.title}</h3>
+                  <p>{value.description}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

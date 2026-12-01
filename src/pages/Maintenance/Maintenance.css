@@ -1,0 +1,113 @@
+.mnt-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(118, 184, 42, 0.18) 0, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(255, 210, 28, 0.22) 0, transparent 42%),
+    var(--color-cream, #fbf8ea);
+}
+.mnt-blob {
+  position: absolute;
+  border-radius: 0 100% 0 100%;
+  background: rgba(118, 184, 42, 0.16);
+}
+.mnt-blob-a {
+  width: 240px;
+  height: 240px;
+  left: -80px;
+  top: 10%;
+  transform: rotate(20deg);
+}
+.mnt-blob-b {
+  width: 180px;
+  height: 180px;
+  right: -60px;
+  bottom: 8%;
+  background: rgba(255, 210, 28, 0.2);
+}
+.mnt-card {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  padding: 40px 34px;
+  border-radius: 34px;
+  background: #fff;
+  border: 1.5px solid #ebf3e3;
+  box-shadow: 0 26px 60px rgba(6, 75, 37, 0.12);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.mnt-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.mnt-brand img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 3px 10px rgba(6, 75, 37, 0.14);
+}
+.mnt-brand div {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.1;
+}
+.mnt-brand strong {
+  font-family: var(--font-heading);
+  color: var(--color-primary, #064b25);
+  letter-spacing: 0.04em;
+}
+.mnt-brand span {
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--color-primary-light, #76b82a);
+}
+.mnt-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-pale-green, #eaf4dc);
+  color: var(--color-primary, #064b25);
+}
+.mnt-card h1 {
+  margin: 4px 0 0;
+  font-size: clamp(1.8rem, 4.5vw, 2.4rem);
+  color: var(--color-primary, #064b25);
+}
+.mnt-card p {
+  margin: 0;
+  color: var(--color-text-muted, #4b6354);
+  font-weight: 600;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.mnt-mail {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: var(--color-yellow, #ffd21c);
+  color: var(--color-primary, #064b25);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}

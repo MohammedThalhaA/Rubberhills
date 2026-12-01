@@ -27,3 +27,8 @@ extracted_images/
 chrome_temp/
 edge_temp/
 *.tmp
+
+# Website CMS (admin panel) – server data & secrets, never commit
+public/api/config.php
+.cms-dev/
+cms-data/

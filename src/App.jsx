@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
 import ScrollToTop from './components/Shared/ScrollToTop';
@@ -13,6 +13,17 @@ import Classes from './pages/Classes/Classes';
 import TimeTable from './pages/TimeTable/TimeTable';
 import Contact from './pages/Contact/Contact';
 import Privacy from './pages/Privacy/Privacy';
+import { useModules, useSiteSettings } from './content/SiteContentContext';
+import Maintenance from './pages/Maintenance/Maintenance';
+
+// Admin panel is loaded only when /admin is opened, so visitors never download it
+const Admin = lazy(() => import('./pages/Admin/Admin'));
+// Blog & Careers load only when a developer has switched them on
+const Blog = lazy(() => import('./pages/Blog/Blog'));
+const BlogPost = lazy(() => import('./pages/Blog/BlogPost'));
+const Careers = lazy(() => import('./pages/Careers/Careers'));
+
+const PageFallback = () => <div style={{ minHeight: '70vh' }} />;
 
 function LegacyRedirect() {
   React.useEffect(() => {
@@ -21,25 +32,51 @@ function LegacyRedirect() {
   return null;
 }
 
-export default function App() {
+function AdminRoute() {
   return (
-    <BrowserRouter>
+    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#FBF8EA' }} />}>
+      <Admin />
+    </Suspense>
+  );
+}
+
+function SiteLayout() {
+  const { pathname } = useLocation();
+  const on = useModules(); // developer module switches (Developer Console)
+  const { maintenance } = useSiteSettings();
+  // The admin panel has its own full-screen layout (no website navbar/footer)
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return <AdminRoute />;
+  // Maintenance Mode: visitors see a friendly "back soon" page (the admin keeps working)
+  if (maintenance.enabled) return <Maintenance title={maintenance.title} message={maintenance.message} />;
+
+  const lazyPage = (Page) => (
+    <Suspense fallback={<PageFallback />}>
+      <Page />
+    </Suspense>
+  );
+
+  return (
+    <>
       <ScrollToTop />
       <div className="site-wrapper" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <Navbar />
         <main style={{ flex: '1 0 auto', position: 'relative', zIndex: 2 }}>
           <Routes>
+            {/* Every page can be switched off in the Developer Console (Home is always on) */}
             <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/campus" element={<Campus />} />
-            <Route path="/learning" element={<Learning />} />
-            <Route path="/classes" element={<Classes />} />
-            <Route path="/time-table" element={<TimeTable />} />
-            <Route path="/timetable" element={<Navigate to="/time-table" replace />} />
-            <Route path="/contact" element={<Contact />} />
+            {on('about') && <Route path="/about" element={<About />} />}
+            {on('campus') && <Route path="/campus" element={<Campus />} />}
+            {on('learning') && <Route path="/learning" element={<Learning />} />}
+            {on('classes') && <Route path="/classes" element={<Classes />} />}
+            {on('timetable') && <Route path="/time-table" element={<TimeTable />} />}
+            {on('timetable') && <Route path="/timetable" element={<Navigate to="/time-table" replace />} />}
+            {on('contact') && <Route path="/contact" element={<Contact />} />}
+            {on('blog') && <Route path="/blog" element={lazyPage(Blog)} />}
+            {on('blog') && <Route path="/blog/:slug" element={lazyPage(BlogPost)} />}
+            {on('careers') && <Route path="/careers" element={lazyPage(Careers)} />}
             {/* Child Data Protection & Privacy Policy */}
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
+            {on('privacy') && <Route path="/privacy" element={<Privacy />} />}
+            {on('privacy') && <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />}
             {/* Preserved Previous Website Direct Access */}
             <Route path="/previous-website" element={<LegacyRedirect />} />
             {/* Fallback to Home */}
@@ -48,6 +85,14 @@ export default function App() {
         </main>
         <Footer />
       </div>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <SiteLayout />
     </BrowserRouter>
   );
 }

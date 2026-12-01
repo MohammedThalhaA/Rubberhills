@@ -1,0 +1,294 @@
+/* ============================================================== */
+/* Person card (founders on About, teachers on Classes)            */
+/* Base rules are identical to the original founder card in       */
+/* About.css, so the founders look exactly the same.              */
+/* ============================================================== */
+/* Compact Founder Card - Horizontal Media Layout */
+.founder-card {
+  background: #FFFFFF;
+  border: 1.5px solid #EBF3E3;
+  border-radius: 22px;
+  box-shadow: 0 4px 16px rgba(6, 75, 37, 0.05);
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 22px 24px;
+  gap: 18px;
+}
+
+.founder-card.card-ajin {
+  border-left: 5px solid var(--color-yellow);
+}
+
+.founder-card.card-luie {
+  border-left: 5px solid var(--color-primary-light);
+}
+
+.founder-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(6, 75, 37, 0.1);
+  border-color: var(--color-light-green);
+}
+
+.founder-card.card-ajin:hover {
+  border-left-color: var(--color-yellow-dark);
+}
+
+.founder-card.card-luie:hover {
+  border-left-color: var(--color-primary);
+}
+
+/* Left Avatar Column */
+.founder-avatar-col {
+  flex-shrink: 0;
+}
+
+.founder-avatar-wrap {
+  position: relative;
+}
+
+.founder-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(6, 75, 37, 0.14);
+}
+
+.founder-avatar.avatar-navy {
+  background: linear-gradient(135deg, #073D20 0%, #0E5E33 100%);
+}
+
+.founder-avatar.avatar-educator {
+  background: linear-gradient(135deg, #0A4E27 0%, #177C46 100%);
+}
+
+.founder-initials {
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--color-yellow);
+  letter-spacing: 0.02em;
+}
+
+.founder-sub-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--color-yellow);
+  color: var(--color-primary-dark);
+  border: 2px solid #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+/* Right Content Column */
+.founder-content-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.founder-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.founder-name {
+  font-size: clamp(1.2rem, 1.6vw, 1.38rem);
+  font-weight: 800;
+  color: var(--color-primary);
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+
+.founder-divider-navy {
+  width: 34px;
+  height: 3px;
+  background-color: var(--color-yellow);
+  border-radius: 2px;
+}
+
+.founder-divider-educator {
+  width: 34px;
+  height: 3px;
+  background-color: var(--color-primary-light);
+  border-radius: 2px;
+}
+
+.founder-role-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-family: var(--font-heading);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tag-navy {
+  background-color: var(--color-pale-green);
+  color: var(--color-primary);
+  border: 1px solid var(--color-light-green);
+}
+
+.tag-educator {
+  background-color: var(--color-yellow-pale);
+  color: #8C6600;
+  border: 1px solid #FFE785;
+}
+
+.founder-description {
+  font-size: 0.94rem;
+  color: #435E4E;
+  font-weight: 600;
+  line-height: 1.55;
+  margin: 6px 0 10px;
+}
+
+.founder-card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed #E2ECD5;
+  display: flex;
+  align-items: center;
+}
+
+.founder-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.founder-card-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.navy-dot {
+  background-color: var(--color-yellow-dark);
+}
+
+.green-dot {
+  background-color: var(--color-primary-light);
+}
+
+/* ============================================================== */
+
+/* Photo instead of initials */
+.founder-avatar.has-photo {
+  background: #FFFFFF;
+  overflow: hidden;
+}
+.founder-avatar-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+/* Extra colour themes (choose in the admin) */
+.founder-card.card-peach {
+  border-left: 5px solid #F8A882;
+}
+.founder-card.card-peach:hover {
+  border-left-color: #E0784A;
+}
+.founder-avatar.avatar-peach {
+  background: linear-gradient(135deg, #B4532A 0%, #E8875C 100%);
+}
+.founder-divider-peach {
+  width: 34px;
+  height: 3px;
+  background-color: #F8A882;
+  border-radius: 2px;
+}
+.tag-peach {
+  background-color: #FFF2EB;
+  color: #B25828;
+  border: 1px solid #F8C3AA;
+}
+.peach-dot {
+  background-color: #F8A882;
+}
+
+.founder-card.card-lavender {
+  border-left: 5px solid #9C7FD6;
+}
+.founder-card.card-lavender:hover {
+  border-left-color: #7A5BC0;
+}
+.founder-avatar.avatar-lavender {
+  background: linear-gradient(135deg, #4B2F86 0%, #7E5CC4 100%);
+}
+.founder-divider-lavender {
+  width: 34px;
+  height: 3px;
+  background-color: #9C7FD6;
+  border-radius: 2px;
+}
+.tag-lavender {
+  background-color: #F0EAF9;
+  color: #55338E;
+  border: 1px solid #DFD3F4;
+}
+.lavender-dot {
+  background-color: #9C7FD6;
+}
+
+@media (max-width: 600px) {
+  .founder-card {
+    padding: 18px 16px;
+    gap: 14px;
+  }
+  .founder-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .founder-role-tag {
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .founder-card {
+    padding: 18px 14px;
+    gap: 12px;
+  }
+  .founder-avatar-wrap {
+    width: 62px;
+    height: 62px;
+    min-width: 62px;
+  }
+  .founder-initials {
+    font-size: 1.25rem;
+  }
+}

@@ -6,10 +6,20 @@ import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
 import CampusCarousel from '../../components/Campus/CampusCarousel';
-import { CAMPUS_IMAGES } from '../../config/images';
+import { useSection, useSiteImage, useModules } from '../../content/SiteContentContext';
 import './Campus.css';
 
 export default function Campus() {
+  const on = useModules(); // developer module switches
+  // Text and photos are editable in /admin → Campus and Photos
+  const campus = useSection('campus');
+  const CAMPUS_IMAGES = {
+    topMain: useSiteImage('campus.heroMain'),
+    walkway: useSiteImage('campus.card1'),
+    classroom: useSiteImage('campus.card2'),
+    court: useSiteImage('campus.card3'),
+  };
+  const featureIcons = [SunMedium, Trees, Play, CheckCircle];
   return (
     <div className="page-campus">
       <FloatingLeaves />
@@ -35,16 +45,16 @@ export default function Campus() {
               </h1>
             </div>
 
-            <p className="campus-description">
-              Thoughtfully designed spaces where little learners can play, discover and grow.
-            </p>
+            <p className="campus-description">{campus.lead}</p>
 
+            {on('campus.carousel') && (
             <a href="#campus-gallery" className="btn-primary-green">
               <span>Explore Campus Gallery</span>
               <span className="btn-arrow-circle">
                 <ArrowRight size={17} />
               </span>
             </a>
+            )}
           </div>
 
           {/* Right Collage matching reference */}
@@ -55,6 +65,7 @@ export default function Campus() {
                 <img
                   src={CAMPUS_IMAGES.topMain.src}
                   alt={CAMPUS_IMAGES.topMain.alt}
+                  style={CAMPUS_IMAGES.topMain.objectPosition ? { objectPosition: CAMPUS_IMAGES.topMain.objectPosition } : undefined}
                   className="campus-top-img"
                   loading="eager"
                 />
@@ -66,28 +77,31 @@ export default function Campus() {
                   <img
                     src={CAMPUS_IMAGES.walkway.src}
                     alt={CAMPUS_IMAGES.walkway.alt}
+                    style={CAMPUS_IMAGES.walkway.objectPosition ? { objectPosition: CAMPUS_IMAGES.walkway.objectPosition } : undefined}
                     className="sub-card-img"
                     loading="lazy"
                   />
-                  <div className="sub-card-caption">Garden Walkway</div>
+                  <div className="sub-card-caption">{campus.cardCaptions[0]}</div>
                 </div>
                 <div className="sub-card">
                   <img
                     src={CAMPUS_IMAGES.classroom.src}
                     alt={CAMPUS_IMAGES.classroom.alt}
+                    style={CAMPUS_IMAGES.classroom.objectPosition ? { objectPosition: CAMPUS_IMAGES.classroom.objectPosition } : undefined}
                     className="sub-card-img"
                     loading="lazy"
                   />
-                  <div className="sub-card-caption">Bright Classrooms</div>
+                  <div className="sub-card-caption">{campus.cardCaptions[1]}</div>
                 </div>
                 <div className="sub-card">
                   <img
                     src={CAMPUS_IMAGES.court.src}
                     alt={CAMPUS_IMAGES.court.alt}
+                    style={CAMPUS_IMAGES.court.objectPosition ? { objectPosition: CAMPUS_IMAGES.court.objectPosition } : undefined}
                     className="sub-card-img sub-card-court-img"
                     loading="lazy"
                   />
-                  <div className="sub-card-caption">Play Area</div>
+                  <div className="sub-card-caption">{campus.cardCaptions[2]}</div>
                 </div>
               </div>
             </div>
@@ -96,6 +110,7 @@ export default function Campus() {
       </section>
 
       {/* 2. Interactive Campus Photo Showcase (3D Rotating Coverflow) */}
+      {on('campus.carousel') && (
       <section id="campus-gallery" className="campus-showcase-section">
         <div className="container">
           <div className="showcase-header">
@@ -109,8 +124,10 @@ export default function Campus() {
           <CampusCarousel intervalMs={2000} />
         </div>
       </section>
+      )}
 
       {/* Highlights Grid */}
+      {on('campus.features') && (
       <section className="campus-facilities">
         <div className="container">
           <div className="facilities-header">
@@ -121,48 +138,24 @@ export default function Campus() {
           </div>
 
           <div className="facilities-grid">
-            <div className="facility-item">
-              <div className="facility-icon">
-                <SunMedium size={28} />
-              </div>
-              <div className="facility-info">
-                <h3>Airy, Light-Filled Classrooms</h3>
-                <p>Spacious rooms with natural ventilation, child-scaled wooden furniture, and cheerful learning murals.</p>
-              </div>
-            </div>
-
-            <div className="facility-item">
-              <div className="facility-icon">
-                <Trees size={28} />
-              </div>
-              <div className="facility-info">
-                <h3>Tranquil Natural Surroundings</h3>
-                <p>Surrounded by tall rubber trees and fresh hilltop breezes, away from city traffic and noise.</p>
-              </div>
-            </div>
-
-            <div className="facility-item">
-              <div className="facility-icon">
-                <Play size={28} />
-              </div>
-              <div className="facility-info">
-                <h3>Secure Outdoor Play Zone</h3>
-                <p>Colorful slides, swings, and open grass courts designed with child-safe equipment and protective barriers.</p>
-              </div>
-            </div>
-
-            <div className="facility-item">
-              <div className="facility-icon">
-                <CheckCircle size={28} />
-              </div>
-              <div className="facility-info">
-                <h3>Gentle Accessible Ramps</h3>
-                <p>Barrier-free gentle ramps ensuring effortless access for strollers, toddlers, and parents.</p>
-              </div>
-            </div>
+            {campus.features.map((item, i) => {
+              const Icon = featureIcons[i] || CheckCircle;
+              return (
+                <div className="facility-item" key={i}>
+                  <div className="facility-icon">
+                    <Icon size={28} />
+                  </div>
+                  <div className="facility-info">
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

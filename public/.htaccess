@@ -7,6 +7,10 @@
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Pass the admin login token through to PHP (some hosts drop this header)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
   # 2. Route /api/send-email directly to the PHP handler
   RewriteRule ^api/send-email/?$ api/send-email.php [L,QSA]
 

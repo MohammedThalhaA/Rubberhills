@@ -1,13 +1,13 @@
 import React from 'react';
 import { Heart } from 'lucide-react';
 import DoodleRays from '../../components/Shared/DoodleRays';
-import { CLASSES_HERO_IMAGES } from '../../config/images';
+import { useSiteImage } from '../../content/SiteContentContext';
 import './ClassesHeroGallery.css';
 
 /**
  * Polaroid-style photo collage for the top-right of the Classes page:
  * three tilted, overlapping instant-photo cards with handwritten captions.
- * Photos come from CLASSES_HERO_IMAGES in src/config/images.js.
+ * Photos are editable in /admin → Photos → Classes page.
  */
 function Photo({ img }) {
   return (
@@ -15,6 +15,7 @@ function Photo({ img }) {
       src={img.src}
       alt={img.alt}
       className="chg-img"
+      style={img.objectPosition ? { objectPosition: img.objectPosition } : undefined}
       loading="eager"
       draggable={false}
     />
@@ -22,7 +23,9 @@ function Photo({ img }) {
 }
 
 export default function ClassesHeroGallery() {
-  const { main, second, third } = CLASSES_HERO_IMAGES;
+  const main = useSiteImage('classes.hero1');
+  const second = useSiteImage('classes.hero2');
+  const third = useSiteImage('classes.hero3');
 
   return (
     <div className="chg chg-polaroid">

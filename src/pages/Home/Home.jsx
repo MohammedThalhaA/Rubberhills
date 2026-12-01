@@ -4,11 +4,23 @@ import { ArrowRight, BookOpen, Sprout, Heart } from 'lucide-react';
 import PillBadge from '../../components/Shared/PillBadge';
 import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
-import { HERO_IMAGE_CONFIG } from '../../config/images';
+import { useSection, useSiteImage, safeHref, useModules } from '../../content/SiteContentContext';
 import './Home.css';
 
 export default function Home() {
-  const { slots } = HERO_IMAGE_CONFIG;
+  const on = useModules(); // developer module switches
+  // Text, photos and brochure are editable in /admin
+  const home = useSection('home');
+  const brochure = useSection('brochure');
+  const slots = {
+    heroCampus: useSiteImage('home.hero'),
+    galleryWalkway: useSiteImage('home.gallery1'),
+    galleryClassroom: useSiteImage('home.gallery2'),
+    galleryPlayground: useSiteImage('home.gallery3'),
+  };
+  const brochureUrl = safeHref(brochure.url, '');
+  const brochureFile = brochure.fileName || brochureUrl.split('/').pop() || 'Brochure.pdf';
+  const featureIcons = [BookOpen, Sprout, Heart];
 
   return (
     <div className="page-home">
@@ -43,6 +55,7 @@ export default function Home() {
           <img
             src={slots.heroCampus.src}
             alt={slots.heroCampus.alt}
+            style={slots.heroCampus.objectPosition ? { objectPosition: slots.heroCampus.objectPosition } : undefined}
             className="hero-campus-photo"
             loading="eager"
           />
@@ -51,7 +64,7 @@ export default function Home() {
         {/* Left Hero Content inside Container */}
         <div className="hero-content-container">
           <div className="hero-text-col">
-            <PillBadge text="A KINDER PLACE TO GROW" className="hero-pill" />
+            <PillBadge text={home.pill} className="hero-pill" />
 
             <h1 className="hero-heading">
               Little steps.<br />
@@ -61,25 +74,23 @@ export default function Home() {
               </span>
             </h1>
 
-            <p className="hero-lead">
-              A play-based kindergarten nestled among green hills and rubber trees.
-            </p>
+            <p className="hero-lead">{home.lead}</p>
 
             <div className="hero-cta-group">
+              {on('campus') && (
               <Link to="/campus#campus-gallery" className="btn-primary-green">
                 <span>Explore Campus</span>
                 <span className="btn-arrow-circle">
                   <ArrowRight size={17} />
                 </span>
               </Link>
+              )}
 
-              <a
-                href="/Rubber-Hills-Kindergarten-Brochure.pdf"
-                download="Rubber-Hills-Kindergarten-Brochure.pdf"
-                className="btn-secondary-link"
-              >
-                Brochure
-              </a>
+              {on('brochure') && brochureUrl && (
+                <a href={brochureUrl} download={brochureFile} className="btn-secondary-link">
+                  {brochure.buttonLabel || 'Brochure'}
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -88,6 +99,7 @@ export default function Home() {
       {/* ============================================================== */}
       {/* 2. TAGLINE BAND (Curved Wave Ribbon Banner)                   */}
       {/* ============================================================== */}
+      {on('home.tagline') && (
       <section className="tagline-band" aria-label="Values Banner: Play, Learn, Grow, Belong">
         {/* Desktop Wave Ribbon Banner */}
         <svg
@@ -160,10 +172,12 @@ export default function Home() {
           <span>Play</span><i>•</i><span>Learn</span><i>•</i><span>Grow</span><i>•</i><span>Belong</span>
         </p>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 3. 3-PHOTO PANORAMA / CURVED GALLERY (Campus Highlights)       */}
       {/* ============================================================== */}
+      {on('home.gallery') && (
       <section className="home-gallery-section" aria-label="Campus Highlights">
         <div className="panorama-curved-band">
           {/* Photo 1: Left - Authentic Garden Walkway */}
@@ -171,6 +185,7 @@ export default function Home() {
             <img
               src={slots.galleryWalkway.src}
               alt={slots.galleryWalkway.alt}
+              style={slots.galleryWalkway.objectPosition ? { objectPosition: slots.galleryWalkway.objectPosition } : undefined}
               className="panorama-img panorama-walkway-img"
               loading="lazy"
             />
@@ -181,6 +196,7 @@ export default function Home() {
             <img
               src={slots.galleryClassroom.src}
               alt={slots.galleryClassroom.alt}
+              style={slots.galleryClassroom.objectPosition ? { objectPosition: slots.galleryClassroom.objectPosition } : undefined}
               className="panorama-img panorama-classroom-img"
               loading="lazy"
             />
@@ -191,68 +207,48 @@ export default function Home() {
             <img
               src={slots.galleryPlayground.src}
               alt={slots.galleryPlayground.alt}
+              style={slots.galleryPlayground.objectPosition ? { objectPosition: slots.galleryPlayground.objectPosition } : undefined}
               className="panorama-img panorama-playground-img"
               loading="lazy"
             />
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 4. "A WORLD MADE FOR LITTLE MINDS" - 3 HORIZONTAL PILL CARDS   */}
       {/* ============================================================== */}
+      {on('home.features') && (
       <section className="home-features-section">
         <div className="features-container-box">
           {/* Section Header with Doodle Rays */}
           <div className="section-header-centered">
             <DoodleRays flip className="rays-left" />
-            <h2 className="section-title-centered">A world made for little minds</h2>
+            <h2 className="section-title-centered">{home.featuresTitle}</h2>
             <DoodleRays className="rays-right" />
           </div>
 
           {/* 3 Horizontal Pill Cards matching Target Design */}
           <div className="features-pill-grid">
-            {/* Card 1 */}
-            <div className="feature-pill-card">
-              <div className="feature-pill-icon-box">
-                <BookOpen size={26} className="feature-icon" />
-              </div>
-              <div className="feature-pill-text">
-                <h3 className="feature-pill-title">Learn through play</h3>
-                <p className="feature-pill-desc">
-                  Fun-filled activities that build skills for life.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div className="feature-pill-card">
-              <div className="feature-pill-icon-box">
-                <Sprout size={26} className="feature-icon" />
-              </div>
-              <div className="feature-pill-text">
-                <h3 className="feature-pill-title">Room to explore</h3>
-                <p className="feature-pill-desc">
-                  A safe space to discover, imagine and grow.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="feature-pill-card">
-              <div className="feature-pill-icon-box">
-                <Heart size={26} className="feature-icon" />
-              </div>
-              <div className="feature-pill-text">
-                <h3 className="feature-pill-title">Care that feels like home</h3>
-                <p className="feature-pill-desc">
-                  A nurturing environment where every child thrives.
-                </p>
-              </div>
-            </div>
+            {home.features.map((card, i) => {
+              const Icon = featureIcons[i] || Heart;
+              return (
+                <div className="feature-pill-card" key={i}>
+                  <div className="feature-pill-icon-box">
+                    <Icon size={26} className="feature-icon" />
+                  </div>
+                  <div className="feature-pill-text">
+                    <h3 className="feature-pill-title">{card.title}</h3>
+                    <p className="feature-pill-desc">{card.description}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

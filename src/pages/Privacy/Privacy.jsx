@@ -4,10 +4,11 @@ import { ShieldCheck, Mail, Lock, FileText, CheckCircle2, AlertCircle } from 'lu
 import PillBadge from '../../components/Shared/PillBadge';
 import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
-import { SCHOOL_INFO } from '../../config/schoolInfo';
+import { useSchoolInfo } from '../../content/SiteContentContext';
 import './Privacy.css';
 
 export default function Privacy() {
+  const SCHOOL_INFO = useSchoolInfo();
   return (
     <div className="page-privacy">
       <FloatingLeaves />

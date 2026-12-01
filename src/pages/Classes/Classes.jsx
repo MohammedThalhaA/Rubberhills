@@ -16,9 +16,18 @@ import PillBadge from '../../components/Shared/PillBadge';
 import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
 import ClassesHeroGallery from './ClassesHeroGallery';
+import PersonCard from '../../components/Shared/PersonCard';
+import { useSection, useModules } from '../../content/SiteContentContext';
 import './Classes.css';
 
+// "2–3 years" → "2–3 yrs" for the small programme chips
+const shortAge = (age) => String(age || '').replace(/\s*years?\b/i, ' yrs');
+
 export default function Classes() {
+  const on = useModules(); // developer module switches
+  // Programme details and teachers are editable in /admin → Classes & Teachers
+  const classes = useSection('classes');
+  const { creche, nursery, lkg, ukg, teachers } = classes;
   return (
     <div className="page-classes">
       <FloatingLeaves />
@@ -39,10 +48,7 @@ export default function Classes() {
               </span>
             </h1>
 
-            <p className="classes-hero-lead">
-              From their first experiences in Creche to their exciting kindergarten years, we provide a caring
-              environment where children learn, play and grow with confidence.
-            </p>
+            <p className="classes-hero-lead">{classes.lead}</p>
 
             {/* Three Decorative Highlights */}
             <div className="classes-hero-highlights">
@@ -74,19 +80,19 @@ export default function Classes() {
               <div className="programs-chips">
                 <a href="#creche" className="program-chip chip-creche">
                   <strong>Creche</strong>
-                  <span>2–3 yrs</span>
+                  <span>{shortAge(creche.age)}</span>
                 </a>
                 <a href="#nursery" className="program-chip chip-nursery">
                   <strong>Nursery</strong>
-                  <span>3–4 yrs</span>
+                  <span>{shortAge(nursery.age)}</span>
                 </a>
                 <a href="#lkg" className="program-chip chip-lkg">
                   <strong>Lower KG</strong>
-                  <span>4–5 yrs</span>
+                  <span>{shortAge(lkg.age)}</span>
                 </a>
                 <a href="#ukg" className="program-chip chip-ukg">
                   <strong>Upper KG</strong>
-                  <span>5–6 yrs</span>
+                  <span>{shortAge(ukg.age)}</span>
                 </a>
               </div>
             </div>
@@ -102,6 +108,7 @@ export default function Classes() {
       {/* ============================================================== */}
       {/* 2. CRECHE PROGRAMME – A GENTLE BEGINNING                        */}
       {/* ============================================================== */}
+      {on('classes.creche') && (
       <section id="creche" className="creche-showcase-section" aria-label="Creche Programme">
         <div className="container">
           <div className="creche-card-master">
@@ -115,15 +122,12 @@ export default function Classes() {
               <div className="creche-title-wrap">
                 <h2 className="creche-name">Creche</h2>
                 <div className="creche-highlight-age">
-                  <span>Age Group:</span> <strong>2–3 years</strong>
+                  <span>Age Group:</span> <strong>{creche.age}</strong>
                 </div>
               </div>
 
               {/* Exact Description from old HTML */}
-              <p className="creche-story-p">
-                A gentle first step into school for our youngest children. They do activities, play, sleep and eat in a
-                small, caring group.
-              </p>
+              <p className="creche-story-p">{creche.description}</p>
 
               {/* Decorative toddler play mini-features */}
               <div className="creche-features-row">
@@ -162,7 +166,7 @@ export default function Classes() {
                   </div>
                   <div className="detail-meta">
                     <span className="detail-label">Age Group</span>
-                    <strong className="detail-value">2–3 years</strong>
+                    <strong className="detail-value">{creche.age}</strong>
                   </div>
                 </div>
 
@@ -173,7 +177,7 @@ export default function Classes() {
                   </div>
                   <div className="detail-meta">
                     <span className="detail-label">Timing</span>
-                    <strong className="detail-value">9:30 AM – 12:30 PM</strong>
+                    <strong className="detail-value">{creche.timing}</strong>
                   </div>
                 </div>
 
@@ -184,7 +188,7 @@ export default function Classes() {
                   </div>
                   <div className="detail-meta">
                     <span className="detail-label">Weekdays</span>
-                    <strong className="detail-value">Monday – Friday</strong>
+                    <strong className="detail-value">{creche.weekdays}</strong>
                   </div>
                 </div>
 
@@ -195,7 +199,7 @@ export default function Classes() {
                   </div>
                   <div className="detail-meta">
                     <span className="detail-label">Group Size</span>
-                    <strong className="detail-value">Maximum 12 children</strong>
+                    <strong className="detail-value">{creche.groupSize}</strong>
                   </div>
                 </div>
               </div>
@@ -203,16 +207,18 @@ export default function Classes() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 3. KINDERGARTEN CLASSES – OUR LEARNING STAGES                   */}
       {/* ============================================================== */}
+      {on('classes.kg') && (
       <section id="classes" className="kg-classes-section" aria-label="Kindergarten Classes">
         <div className="container">
           <div className="kg-header-wrap">
             <PillBadge text="KINDERGARTEN PROGRAMMES" className="kg-pill" />
             <h2 className="kg-heading">Growing Together, One Stage at a Time</h2>
-            <p className="kg-lead">Classes for children from 3 to 6 years.</p>
+            <p className="kg-lead">{classes.kgLead}</p>
           </div>
 
           {/* 3 Equal-Width Individual Class Cards */}
@@ -223,7 +229,7 @@ export default function Classes() {
 
               <div className="kg-card-inner">
                 <div className="kg-age-badge nursery-age">
-                  <span>Age Group:</span> <strong>3–4 years</strong>
+                  <span>Age Group:</span> <strong>{nursery.age}</strong>
                 </div>
 
                 <div className="card-illustration-wrap nursery-ill">
@@ -251,9 +257,7 @@ export default function Classes() {
 
                 <h3 className="kg-card-title">Nursery</h3>
 
-                <p className="kg-card-milestone">
-                  A gentle, joyful start to early exploration and friendship.
-                </p>
+                <p className="kg-card-milestone">{nursery.description}</p>
 
                 <div className="kg-card-footer">
                   <Link
@@ -274,7 +278,7 @@ export default function Classes() {
 
               <div className="kg-card-inner">
                 <div className="kg-age-badge lkg-age">
-                  <span>Age Group:</span> <strong>4–5 years</strong>
+                  <span>Age Group:</span> <strong>{lkg.age}</strong>
                 </div>
 
                 <div className="card-illustration-wrap lkg-ill">
@@ -305,9 +309,7 @@ export default function Classes() {
 
                 <h3 className="kg-card-title">Lower KG</h3>
 
-                <p className="kg-card-milestone">
-                  Building foundational language, numbers, and expressive play.
-                </p>
+                <p className="kg-card-milestone">{lkg.description}</p>
 
                 <div className="kg-card-footer">
                   <Link
@@ -328,7 +330,7 @@ export default function Classes() {
 
               <div className="kg-card-inner">
                 <div className="kg-age-badge ukg-age">
-                  <span>Age Group:</span> <strong>5–6 years</strong>
+                  <span>Age Group:</span> <strong>{ukg.age}</strong>
                 </div>
 
                 <div className="card-illustration-wrap ukg-ill">
@@ -355,9 +357,7 @@ export default function Classes() {
 
                 <h3 className="kg-card-title">Upper KG</h3>
 
-                <p className="kg-card-milestone">
-                  Preparing bright minds for school with curiosity and pride.
-                </p>
+                <p className="kg-card-milestone">{ukg.description}</p>
 
                 <div className="kg-card-footer">
                   <Link
@@ -374,10 +374,32 @@ export default function Classes() {
           </div>
         </div>
       </section>
+      )}
+
+      {/* ============================================================== */}
+      {/* MEET OUR TEACHERS – only shown once teachers are added in /admin */}
+      {/* ============================================================== */}
+      {on('classes.teachers') && teachers.length > 0 && (
+        <section id="teachers" className="classes-teachers-section" aria-label="Meet Our Teachers">
+          <div className="container">
+            <div className="teachers-header">
+              <PillBadge text="OUR TEACHERS" className="teachers-pill" />
+              <h2 className="teachers-heading">{classes.teachersTitle}</h2>
+              {classes.teachersSubtitle && <p className="teachers-subtitle">{classes.teachersSubtitle}</p>}
+            </div>
+            <div className="teachers-grid">
+              {teachers.map((person, i) => (
+                <PersonCard key={i} person={person} kind="teacher" />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ============================================================== */}
       {/* 4. AGE GROUP OVERVIEW – CONNECTED PROGRESSION                   */}
       {/* ============================================================== */}
+      {on('classes.journey') && (
       <section className="age-progression-section" aria-label="Age Group Overview">
         <div className="container">
           <div className="progression-container-box">
@@ -399,7 +421,7 @@ export default function Classes() {
                 </div>
                 <div className="step-content">
                   <h4 className="step-name">Creche</h4>
-                  <span className="step-age-tag">2–3 years</span>
+                  <span className="step-age-tag">{creche.age}</span>
                 </div>
               </div>
 
@@ -417,7 +439,7 @@ export default function Classes() {
                 </div>
                 <div className="step-content">
                   <h4 className="step-name">Nursery</h4>
-                  <span className="step-age-tag">3–4 years</span>
+                  <span className="step-age-tag">{nursery.age}</span>
                 </div>
               </div>
 
@@ -435,7 +457,7 @@ export default function Classes() {
                 </div>
                 <div className="step-content">
                   <h4 className="step-name">Lower KG</h4>
-                  <span className="step-age-tag">4–5 years</span>
+                  <span className="step-age-tag">{lkg.age}</span>
                 </div>
               </div>
 
@@ -453,20 +475,19 @@ export default function Classes() {
                 </div>
                 <div className="step-content">
                   <h4 className="step-name">Upper KG</h4>
-                  <span className="step-age-tag">5–6 years</span>
+                  <span className="step-age-tag">{ukg.age}</span>
                 </div>
               </div>
             </div>
 
             <div className="progression-foot-note">
               <Sparkles size={16} className="note-star-icon" />
-              <span>
-                Children are always welcome to join Rubber Hills at any stage of their learning journey.
-              </span>
+              <span>{classes.footNote}</span>
             </div>
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

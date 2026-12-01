@@ -6,6 +6,7 @@ import DoodleUnderline from '../../components/Shared/DoodleUnderline';
 import DoodleRays from '../../components/Shared/DoodleRays';
 import FloatingLeaves from '../../components/Shared/FloatingLeaves';
 import LearningHeroGallery from './LearningHeroGallery';
+import { useSection, useModules } from '../../content/SiteContentContext';
 import './Learning.css';
 
 // ==============================================================
@@ -348,6 +349,15 @@ const LEARNING_CATEGORIES = [
 ];
 
 export default function Learning() {
+  const on = useModules(); // developer module switches
+  // Card titles/descriptions are editable in /admin → Activities (illustrations stay fixed)
+  const { categories } = useSection('learning');
+  const cards = LEARNING_CATEGORIES.map((cat, i) => ({
+    ...cat,
+    title: categories[i]?.title ?? cat.title,
+    description: categories[i]?.description ?? cat.description,
+  }));
+
   return (
     <div className="page-learning">
       <FloatingLeaves />
@@ -410,6 +420,7 @@ export default function Learning() {
       {/* ============================================================== */}
       {/* 2. LEARNING APPROACH INTRODUCTION (Philosophy & 3 Principles)  */}
       {/* ============================================================== */}
+      {on('learning.approach') && (
       <section id="learning-approach" className="learning-approach-section">
         <div className="container">
           <div className="approach-header">
@@ -448,10 +459,12 @@ export default function Learning() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 3. NINE LEARNING CATEGORIES (Responsive 3-Column Grid)        */}
       {/* ============================================================== */}
+      {on('learning.categories') && (
       <section id="learning-categories" className="categories-section">
         <div className="container">
           <div className="categories-header">
@@ -464,7 +477,7 @@ export default function Learning() {
 
           {/* Responsive 3-Column Grid with Alternating Pastel Themes */}
           <div className="categories-grid">
-            {LEARNING_CATEGORIES.map((cat) => (
+            {cards.map((cat) => (
               <article
                 key={cat.number}
                 className={`category-card ${cat.bgClass}`}
@@ -511,10 +524,12 @@ export default function Learning() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 4. CLOSING SECTION (Forest Green Panel with Classes CTA)       */}
       {/* ============================================================== */}
+      {on('learning.closing') && (
       <section className="learning-closing-section">
         <div className="container">
           <div className="closing-panel">
@@ -549,6 +564,7 @@ export default function Learning() {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { LEARNING_HERO_IMAGES } from '../../config/images';
+import { useSiteImage } from '../../content/SiteContentContext';
 import './LearningHeroGallery.css';
 
 /**
@@ -9,7 +9,10 @@ import './LearningHeroGallery.css';
  * orbit lines, and learning area pills.
  */
 export default function LearningHeroGallery() {
-  const { main, creative, activity } = LEARNING_HERO_IMAGES;
+  // Photos are editable in /admin → Photos → Activities page
+  const main = useSiteImage('learning.hero1');
+  const creative = useSiteImage('learning.hero2');
+  const activity = useSiteImage('learning.hero3');
 
   return (
     <div className="lhg-showcase">
@@ -36,6 +39,7 @@ export default function LearningHeroGallery() {
           <img
             src={main.src}
             alt={main.alt || 'Kindergarten student engaged in reading'}
+            style={main.objectPosition ? { objectPosition: main.objectPosition } : undefined}
             className="lhg-photo"
             loading="eager"
             draggable={false}
@@ -54,6 +58,7 @@ export default function LearningHeroGallery() {
           <img
             src={creative.src}
             alt={creative.alt || 'Child building and creating with joy'}
+            style={creative.objectPosition ? { objectPosition: creative.objectPosition } : undefined}
             className="lhg-photo"
             loading="eager"
             draggable={false}
@@ -71,6 +76,7 @@ export default function LearningHeroGallery() {
           <img
             src={activity.src}
             alt={activity.alt || 'Active kindergarten classroom discovery'}
+            style={activity.objectPosition ? { objectPosition: activity.objectPosition } : undefined}
             className="lhg-photo"
             loading="eager"
             draggable={false}
