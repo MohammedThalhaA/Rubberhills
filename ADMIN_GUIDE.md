@@ -65,9 +65,9 @@ Changes go live as soon as **Save changes** is pressed. Until then they can be d
 
 ## Setup on Vercel
 
-Vercel can't run PHP, so there the admin uses `api/cms.js` and keeps its data in a Vercel Blob store.
+Vercel can't run PHP, so there the admin uses `api/cms.js` and keeps its data in a Postgres database (one table, `cms_files`, created automatically).
 
-1. In Vercel, open the project → **Storage** → **Create Database / Store** → **Blob**. Choose **Private** access and connect it to this project (all environments you use).
+1. In Vercel, open **Storage**, create a **Neon (Postgres)** database and press **Connect Project** to link it to this project. Vercel adds `DATABASE_URL` by itself; never put it in the code.
 2. **Settings → Environment Variables**: add `ADMIN_SETUP_KEY` and `DEV_ACCESS_KEY`. Use two different secrets of 8 or more characters.
 3. **Deployments → ⋯ → Redeploy**. Environment variables only apply to new deployments.
 4. Open `/admin`, enter the setup key and create the admin account. Accounts are separate: the local one and the GoDaddy one do not exist on Vercel.
@@ -76,7 +76,7 @@ Good to know:
 
 - Visitors see saved changes within about 15 seconds.
 - Vercel accepts uploads up to about 4.5 MB. Large photos are resized automatically; keep the brochure PDF and CVs under 4 MB.
-- Forgot the password? In Storage → the Blob store, delete `data/admin-account.json`, then do the first-time setup again.
+- Forgot the password? In the Neon SQL editor run `DELETE FROM cms_files WHERE key = 'data/admin-account.json';`, then do the first-time setup again.
 - GoDaddy and Vercel each keep their own content. Use one of them as the real website.
 
 ## Where the data is stored on GoDaddy

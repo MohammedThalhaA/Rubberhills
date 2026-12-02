@@ -2,7 +2,7 @@
  * Website CMS API – shared JavaScript version of public/api/cms.php.
  *
  * Used by:
- *   - api/cms.js           (live site on Vercel, data in a private Vercel Blob store)
+ *   - api/cms.js           (live site on Vercel, data in a Postgres database)
  *   - dev/cmsDevServer.js  (npm run dev, data in .cms-dev/)
  * GoDaddy / cPanel uses public/api/cms.php, which speaks the same API.
  *
