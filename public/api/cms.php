@@ -259,7 +259,7 @@ function sanitizeContent($value, string $key = '', int $depth = 0) {
 /* ------------------------------------------------------------------ */
 
 const DEV_TOKEN_TTL       = 4 * 3600;        // developer session: 4 hours (the console also auto-locks after 15 idle minutes)
-const MAX_CV_BYTES        = 5 * 1024 * 1024; // 5 MB CV
+const MAX_CV_BYTES        = 4 * 1024 * 1024; // 4 MB CV
 const MAX_APPLY_PER_HOUR  = 5;               // per IP
 
 function featuresFile(string $webRoot): string { return dataDir($webRoot) . '/features.json'; }
@@ -491,8 +491,8 @@ switch ($action) {
         if (strlen((string)preg_replace('/\D/', '', $phone)) < 10) fail(400, 'Please enter a valid phone number (at least 10 digits).');
         if ($position === '') fail(400, 'Please choose the position you are applying for.');
         if (empty($_POST['consent'])) fail(400, 'Please agree to the privacy notice.');
-        if (empty($_FILES['cv']) || ($_FILES['cv']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) fail(400, 'Please attach your CV (PDF or Word, up to 5 MB).');
-        if ((int)$_FILES['cv']['size'] > MAX_CV_BYTES) fail(400, 'Your CV must be 5 MB or smaller.');
+        if (empty($_FILES['cv']) || ($_FILES['cv']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) fail(400, 'Please attach your CV (PDF or Word, up to 4 MB).');
+        if ((int)$_FILES['cv']['size'] > MAX_CV_BYTES) fail(400, 'Your CV must be 4 MB or smaller.');
         $ext = sniffCv((string)$_FILES['cv']['tmp_name']);
         if ($ext === '') fail(400, 'Please upload your CV as a PDF or Word document.');
         if (applyRateLimited($webRoot)) fail(429, 'Too many applications from this connection. Please try again later.');

@@ -46,7 +46,7 @@ Developers control **the whole website** from a hidden Developer Console:
 
 ### Careers & CVs – privacy
 
-- CVs (PDF / DOC / DOCX, max 5 MB) are stored in the **private** data folder, never in a public folder. They can only be downloaded by a signed-in admin.
+- CVs (PDF / DOC / DOCX, max 4 MB) are stored in the **private** data folder, never in a public folder. They can only be downloaded by a signed-in admin.
 - Applicants must tick a consent box. At most 5 applications per hour are accepted from one connection, and bots are filtered with a hidden field.
 - The school also gets an email alert (through the same Web3Forms service as the Contact form). The CV itself is only in the admin.
 - Delete applications you no longer need. Deleting an application also deletes its CV.
@@ -63,7 +63,23 @@ Changes go live as soon as **Save changes** is pressed. Until then they can be d
 
 `config.php` is listed in `.gitignore`, so the setup key never goes to GitHub.
 
-## Where the data is stored on the server
+## Setup on Vercel
+
+Vercel can't run PHP, so there the admin uses `api/cms.js` and keeps its data in a Vercel Blob store.
+
+1. In Vercel, open the project → **Storage** → **Create Database / Store** → **Blob**. Choose **Private** access and connect it to this project (all environments you use).
+2. **Settings → Environment Variables**: add `ADMIN_SETUP_KEY` and `DEV_ACCESS_KEY`. Use two different secrets of 8 or more characters.
+3. **Deployments → ⋯ → Redeploy**. Environment variables only apply to new deployments.
+4. Open `/admin`, enter the setup key and create the admin account. Accounts are separate: the local one and the GoDaddy one do not exist on Vercel.
+
+Good to know:
+
+- Visitors see saved changes within about 15 seconds.
+- Vercel accepts uploads up to about 4.5 MB. Large photos are resized automatically; keep the brochure PDF and CVs under 4 MB.
+- Forgot the password? In Storage → the Blob store, delete `data/admin-account.json`, then do the first-time setup again.
+- GoDaddy and Vercel each keep their own content. Use one of them as the real website.
+
+## Where the data is stored on GoDaddy
 
 - **Saved content, the admin account and automatic backups** (last 20 saves) go in a private folder **outside** `public_html` called `rh-cms-data`. If the host doesn't allow that, they go in `public_html/cms-data`, which is blocked from the web.
 - **Uploaded photos and brochures** go in `public_html/uploads/`. Scripts can never run from this folder.

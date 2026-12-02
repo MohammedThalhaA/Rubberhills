@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import sendEmailHandler from './api/send-email.js';
@@ -7,7 +9,14 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   Object.assign(process.env, env);
 
+  // Vercel sets VERCEL=1 while building. There the admin API is api/cms.js;
+  // on GoDaddy (and in npm run dev) it is /api/cms.php.
+  const onVercel = Boolean(process.env.VERCEL);
+
   return {
+    define: {
+      __CMS_ENDPOINT__: JSON.stringify(onVercel ? '/api/cms' : '/api/cms.php'),
+    },
     plugins: [
       react(),
       {
@@ -29,6 +38,16 @@ export default defineConfig(({ mode }) => {
             }
             next();
           });
+        },
+      },
+      {
+        // Vercel can't run PHP and would publish these files as readable text
+        name: 'remove-php-on-vercel',
+        apply: 'build',
+        closeBundle() {
+          if (!onVercel) return;
+          fs.rmSync(path.resolve('dist/api'), { recursive: true, force: true });
+          fs.rmSync(path.resolve('dist/.htaccess'), { force: true });
         },
       },
     ],

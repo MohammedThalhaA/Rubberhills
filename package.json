@@ -10,6 +10,7 @@
     "package": "vite build && powershell -Command \"Compress-Archive -Path 'dist/*' -DestinationPath 'RubberHills-GoDaddy-Deploy.zip' -Force\""
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "dotenv": "^18.0.9",
     "lucide-react": "^1.72.0",
     "nodemailer": "^10.3.1",

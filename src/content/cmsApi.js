@@ -1,18 +1,19 @@
 /**
  * Client for the website CMS API.
  *
- * Production (GoDaddy / cPanel): public/api/cms.php
- * Local development (npm run dev): the same endpoint is served by
- * dev/cmsDevServer.js inside Vite, so the admin works without PHP.
+ * GoDaddy / cPanel:  /api/cms.php  (public/api/cms.php)
+ * Vercel:            /api/cms      (api/cms.js)
+ * npm run dev:       /api/cms.php  (dev/cmsDevServer.js inside Vite)
  */
 
-const ENDPOINT = '/api/cms.php';
+/* global __CMS_ENDPOINT__ */
+const ENDPOINT = __CMS_ENDPOINT__; // chosen at build time in vite.config.js
 const TOKEN_KEY = 'rh_admin_token';
 
 export const getToken = () => sessionStorage.getItem(TOKEN_KEY) || '';
 export const setToken = (t) => (t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY));
 
-async function request(action, { method = 'GET', body, auth = false, signal } = {}) {
+async function request(action, { method = 'GET', body, auth = false, signal, query = '' } = {}) {
   const headers = {};
   if (auth) {
     headers.Authorization = `Bearer ${getToken()}`;
@@ -28,7 +29,7 @@ async function request(action, { method = 'GET', body, auth = false, signal } = 
 
   let res;
   try {
-    res = await fetch(`${ENDPOINT}?action=${encodeURIComponent(action)}`, {
+    res = await fetch(`${ENDPOINT}?action=${encodeURIComponent(action)}${query}`, {
       method,
       headers,
       body: payload,
@@ -40,22 +41,25 @@ async function request(action, { method = 'GET', body, auth = false, signal } = 
     throw new Error('Could not reach the server. Check your internet connection and try again.');
   }
 
-  let data = {};
-  try {
-    data = await res.json();
-  } catch {
-    data = {};
-  }
-  if (!res.ok) {
-    const error = new Error(data.error || `Request failed (${res.status}).`);
-    error.status = res.status;
-    throw error;
-  }
-  return data;
+  return readReply(res);
+}
+
+/**
+ * Read a JSON reply. A server that answers with anything else (for example a
+ * web page, or PHP source code on a host without PHP) is reported clearly
+ * instead of being mistaken for an empty answer.
+ */
+async function readReply(res, fallback) {
+  const data = await res.json().catch(() => null);
+  if (res.ok && data && typeof data === 'object') return data;
+  let message = data?.error || fallback || `Request failed (${res.status}).`;
+  if (!data && res.status === 413) message = 'This file is too large for the server. Please use a file under 4 MB.';
+  else if (!data && res.ok) message = 'The admin API is not running on this server.';
+  throw Object.assign(new Error(message), { status: res.ok ? 502 : res.status });
 }
 
 /** Public: saved content overrides + feature switches ({} when nothing saved yet). */
-export async function fetchSavedContent({ timeoutMs = 1500 } = {}) {
+export async function fetchSavedContent({ timeoutMs = 4000 } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -83,14 +87,7 @@ async function devRequest(action, body) {
   }).catch(() => {
     throw new Error('Could not reach the server.');
   });
-  let data = {};
-  try {
-    data = await res.json();
-  } catch {
-    data = {};
-  }
-  if (!res.ok) throw Object.assign(new Error(data.error || `Request failed (${res.status}).`), { status: res.status });
-  return data;
+  return readReply(res);
 }
 
 export const devApi = {
@@ -107,14 +104,7 @@ export async function submitApplication(formData) {
   } catch {
     throw new Error('Could not reach the server. Please check your connection and try again.');
   }
-  let data = {};
-  try {
-    data = await res.json();
-  } catch {
-    data = {};
-  }
-  if (!res.ok) throw new Error(data.error || 'Your application could not be sent. Please try again.');
-  return data;
+  return readReply(res, 'Your application could not be sent. Please try again.');
 }
 
 /** Download a CV (admin only) and open the browser's save dialog. */
@@ -143,6 +133,28 @@ export async function downloadApplicationCv(id, fileName) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+/**
+ * Big camera photos are resized to at most 2400 px before uploading: the website
+ * loads faster, and they fit Vercel's upload limit (about 4.5 MB per request).
+ */
+async function shrinkPhoto(file) {
+  if (file.size <= 3 * 1024 * 1024 || file.type === 'image/gif') return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const encode = (type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.85));
+    let blob = await encode('image/webp');
+    if (blob?.type !== 'image/webp') blob = await encode('image/jpeg'); // older Safari
+    return blob && blob.size < file.size ? new File([blob], file.name, { type: blob.type }) : file;
+  } catch {
+    return file; // the server still checks the original
+  }
+}
+
 export const cms = {
   status: () => request('status'),
   setup: (setupKey, username, password) => request('setup', { method: 'POST', body: { setupKey, username, password } }),
@@ -150,14 +162,14 @@ export const cms = {
   verify: () => request('verify', { auth: true }),
   logout: () => request('logout', { method: 'POST', auth: true }).catch(() => ({})),
   // Signed-in admins also receive drafts, closed jobs and hidden features
-  getContent: () => request('content', { auth: true }),
+  getContent: () => request('content', { auth: true, query: '&full=1' }),
   applications: () => request('applications', { auth: true }),
   updateApplication: (id, status) => request('application-update', { method: 'POST', body: { id, status }, auth: true }),
   deleteApplication: (id) => request('application-delete', { method: 'POST', body: { id }, auth: true }),
   saveContent: (content) => request('save', { method: 'POST', body: { content }, auth: true }),
-  upload: (file, kind = 'image') => {
+  upload: async (file, kind = 'image') => {
     const form = new FormData();
-    form.append('file', file);
+    form.append('file', kind === 'image' ? await shrinkPhoto(file) : file);
     form.append('kind', kind);
     return request('upload', { method: 'POST', body: form, auth: true });
   },

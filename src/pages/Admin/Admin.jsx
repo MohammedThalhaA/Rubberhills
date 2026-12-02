@@ -143,7 +143,7 @@ function useToasts() {
 /* Login & first-time setup                                            */
 /* ------------------------------------------------------------------ */
 
-function AuthScreen({ mode, setupEnabled, onAuthed }) {
+function AuthScreen({ mode, setupEnabled, keysHelp, onAuthed }) {
   const logo = useSiteImage('site.logo');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -220,7 +220,7 @@ function AuthScreen({ mode, setupEnabled, onAuthed }) {
             <div className="adm-alert is-warn">
               <AlertCircle size={18} />
               <span>
-                Setup is locked on this server. Create <code>api/config.php</code> with an <code>ADMIN_SETUP_KEY</code> first (see
+                Setup is locked on this server. Set <code>ADMIN_SETUP_KEY</code> (8 or more characters) in {keysHelp} first (see
                 ADMIN_GUIDE.md).
               </span>
             </div>
@@ -238,7 +238,7 @@ function AuthScreen({ mode, setupEnabled, onAuthed }) {
               <span>Setup key</span>
               <div className="adm-auth-input">
                 <KeyRound size={17} />
-                <input type="password" value={setupKey} onChange={(e) => setSetupKey(e.target.value)} placeholder="From api/config.php" autoComplete="off" required />
+                <input type="password" value={setupKey} onChange={(e) => setSetupKey(e.target.value)} placeholder="ADMIN_SETUP_KEY" autoComplete="off" required />
               </div>
             </label>
           )}
@@ -377,6 +377,8 @@ export default function Admin() {
 function AdminScreens() {
   const [phase, setPhase] = useState('loading'); // loading | setup | login | ready | offline
   const [setupEnabled, setSetupEnabled] = useState(true);
+  const [keysHelp, setKeysHelp] = useState('');
+  const [offlineReason, setOfflineReason] = useState('');
   const [username, setUsername] = useState('');
   const [notify, toastView] = useToasts();
 
@@ -403,14 +405,17 @@ function AdminScreens() {
           setUsername(v.username);
           setPhase('ready');
           return;
-        } catch {
+        } catch (err) {
+          if (err.status !== 401) throw err; // keep the session if only the server is unavailable
           setToken('');
         }
       }
       const s = await cms.status();
       setSetupEnabled(s.setupEnabled !== false);
+      setKeysHelp(s.keysHelp || 'api/config.php');
       setPhase(s.setupRequired ? 'setup' : 'login');
-    } catch {
+    } catch (err) {
+      setOfflineReason(err.message);
       setPhase('offline');
     }
   }, []);
@@ -438,8 +443,8 @@ function AdminScreens() {
       <div className="adm-auth">
         <div className="adm-offline">
           <AlertCircle size={32} />
-          <h1>The admin server isn’t responding</h1>
-          <p>Check your internet connection. On the live site, make sure the api folder (with cms.php) was uploaded.</p>
+          <h1>The admin isn’t available</h1>
+          <p>{offlineReason}</p>
           <button type="button" className="adm-btn adm-btn-primary" onClick={boot}>
             Try again
           </button>
@@ -453,6 +458,7 @@ function AdminScreens() {
         <AuthScreen
           mode={phase}
           setupEnabled={setupEnabled}
+          keysHelp={keysHelp}
           onAuthed={(name) => {
             setUsername(name);
             setPhase('ready');

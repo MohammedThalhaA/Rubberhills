@@ -27,7 +27,7 @@ import { submitApplication } from '../../content/cmsApi';
 import './Careers.css';
 
 const GENERAL = 'General application';
-const MAX_CV = 5 * 1024 * 1024;
+const MAX_CV = 4 * 1024 * 1024;
 const PERK_ICONS = [Heart, Trees, Sprout];
 const EMPTY_FORM = { name: '', email: '', phone: '', position: '', message: '', consent: false, website: '' };
 
@@ -132,7 +132,7 @@ export default function Careers() {
   const pickFile = (file) => {
     if (!file) return;
     if (!/\.(pdf|docx?)$/i.test(file.name)) return setError('Please choose a PDF or Word document for your CV.');
-    if (file.size > MAX_CV) return setError('Your CV must be 5 MB or smaller.');
+    if (file.size > MAX_CV) return setError('Your CV must be 4 MB or smaller.');
     setError('');
     setCv(file);
   };
@@ -143,7 +143,7 @@ export default function Careers() {
     if (form.name.trim().length < 2) return setError('Please enter your full name.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setError('Please enter a valid email address.');
     if (form.phone.replace(/\D/g, '').length < 10) return setError('Please enter a valid phone number (at least 10 digits).');
-    if (!cv) return setError('Please attach your CV (PDF or Word, up to 5 MB).');
+    if (!cv) return setError('Please attach your CV (PDF or Word, up to 4 MB).');
     if (!form.consent) return setError('Please agree to the privacy notice.');
 
     setBusy(true);
@@ -247,7 +247,7 @@ export default function Careers() {
                   <CheckCircle size={17} /> Takes about two minutes
                 </li>
                 <li>
-                  <CheckCircle size={17} /> PDF or Word CV, up to 5 MB
+                  <CheckCircle size={17} /> PDF or Word CV, up to 4 MB
                 </li>
                 <li>
                   <CheckCircle size={17} /> Your details are kept private
@@ -355,7 +355,7 @@ export default function Careers() {
                       <span>
                         <strong>Click to upload</strong> or drag your CV here
                       </span>
-                      <small>PDF, DOC or DOCX · up to 5 MB</small>
+                      <small>PDF, DOC or DOCX · up to 4 MB</small>
                     </button>
                   )}
                   <input

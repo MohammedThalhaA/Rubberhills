@@ -41,7 +41,7 @@ import './DevMode.css';
 
 /*
  * Developer Mode – opened with Ctrl+Shift+D (Cmd+Shift+D on Mac) anywhere on /admin.
- *  1. Unlock screen: developer passcode (DEV_ACCESS_KEY in api/config.php)
+ *  1. Unlock screen: developer passcode (DEV_ACCESS_KEY in the server settings)
  *  2. Developer Console: Module Management (every page, section and admin area,
  *     plus Maintenance Mode) and System & Security.
  * The session locks itself after 15 minutes without activity.
@@ -451,7 +451,7 @@ function Console({ initial, info, onExit, onLock, onSaved }) {
                 <dl>
                   <dt>Data storage</dt>
                   <dd>{info.storage || '—'}</dd>
-                  <dt>PHP version</dt>
+                  <dt>Runtime</dt>
                   <dd>{info.php || '—'}</dd>
                 </dl>
               </section>
@@ -459,7 +459,7 @@ function Console({ initial, info, onExit, onLock, onSaved }) {
                 <KeyRound size={22} />
                 <h2>Access keys</h2>
                 <p>
-                  Developer passcode: <code>DEV_ACCESS_KEY</code> in <code>api/config.php</code> on the server. Changing it signs out every developer
+                  Developer passcode: <code>DEV_ACCESS_KEY</code>, set in <code>api/config.php</code> on GoDaddy or in the Environment Variables on Vercel. Changing it signs out every developer
                   session. Leave it empty to turn Developer Mode off completely.
                 </p>
               </section>
